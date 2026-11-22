@@ -4234,17 +4234,6 @@ function bindWizard(sh){
     if (btn && !btn.disabled) btn.click();
   });
   sh.addEventListener('click', e => {
-    const gvu = e.target.closest('[data-gvu]');
-    if (gvu && !gvu.disabled){
-      const gid = gvu.dataset.gvu;
-      S._gv = S._gv || [];
-      const gi = S._gv.indexOf(gid);
-      if (gi === -1) S._gv.push(gid); else S._gv.splice(gi, 1);
-      gvu.setAttribute('aria-pressed', gi === -1);
-      return;
-    }
-    const cs = e.target.closest('[data-catstatus]');
-    if (cs){ S.cat.status = cs.dataset.catstatus; loadCatalog(true); return; }
     const t = e.target.closest('[data-wtype]');
     if (t){ w.customer.type = t.dataset.wtype; sh.querySelectorAll('[data-wtype]').forEach(x => x.setAttribute('aria-pressed', x===t)); draftSave(); }
 
@@ -4829,7 +4818,7 @@ function viewCatalog(){
       <input class="input" id="catQ" placeholder="ابحث عن سيارة" value="${esc(st.q)}" autocomplete="off"></div>
 
     <div class="chips" style="margin:12px 0 4px">${tabs.map(t => `
-      <button class="chip" data-catstatus="${t[0]}" aria-pressed="${st.status===t[0]}">${t[1]} ${t[2]?`<b>${t[2]}</b>`:''}</button>`).join('')}</div>
+      <button class="chip" data-act="cat-status" data-v="${t[0]}" aria-pressed="${st.status===t[0]}">${t[1]} ${t[2]?`<b>${t[2]}</b>`:''}</button>`).join('')}</div>
 
     ${!st.loaded ? '<div class="sk" style="height:260px;border-radius:14px;margin-top:12px"></div>' : `
       <div class="sec">
@@ -5171,11 +5160,13 @@ async function loadGlobal(silent){
 async function openGlobalViewers(){
   openSheet(`${sheetHead('من يرى الصندوق العام')}<div class="sheet-body" id="gvBody">
     <div class="sk" style="height:200px;border-radius:14px"></div></div>`, { full:true });
+  S._gvTouched = false;
   return sheetLoad_('getGlobalViewers', {}, 'gvBody', r => {
-    S._gv = r.users.filter(u => !u.always && u.can_see).map(u => u.user_id);
+    // وصول رد الخادم بعد الرسم من الذاكرة لا يمسح ما اختاره للتوّ
+    if (!S._gvTouched) S._gv = r.users.filter(u => !u.always && u.can_see).map(u => u.user_id);
     $('#gvBody').innerHTML = `<p class="lead">اختر من يرى مجموع كل الصناديق. المدير يراه دائماً.</p>
-      ${r.users.map(u => `<button class="pick" data-gvu="${u.user_id}" ${u.always ? 'disabled' : ''}
-          aria-pressed="${u.can_see}">
+      ${r.users.map(u => `<button class="pick" data-act="gv-pick" data-id="${u.user_id}" ${u.always ? 'disabled' : ''}
+          aria-pressed="${S._gv.indexOf(u.user_id) !== -1 || u.always}">
         <span class="radio"></span><span class="row-main"><b>${esc(u.full_name)}</b>
           <small>${u.always ? 'مدير · يراه دائماً' : (u.role === 'ACCOUNTANT' ? 'محاسب' : 'صاحب صندوق')}</small></span></button>`).join('')}
       <button class="btn btn-primary btn-block" style="margin-top:14px" data-act="gv-save">حفظ</button>`;
@@ -5756,6 +5747,17 @@ document.addEventListener('click', async e => {
       S.glob.data = null; S.webAdm = null;
       refresh();
       break;
+    // من يرى الصندوق العام، وفلتر حالة الكتالوج: كانا موصولَين بورقة
+    // تسجيل الزبون وحدها، فلا تصلهما ضغطة من شاشتهما.
+    case 'gv-pick': {
+      S._gv = S._gv || []; S._gvTouched = true;
+      const i = S._gv.indexOf(id);
+      if (i === -1) S._gv.push(id); else S._gv.splice(i, 1);
+      el.setAttribute('aria-pressed', i === -1);
+      tap(); break; }
+    case 'cat-status':
+      S.cat.status = el.dataset.v || '';
+      rerender(); loadCatalog(true); tap(); break;
     case 'new-op': openChooser(); break;
     case 'op': closeSheet(true); openOp(el.dataset.type); break;
     case 'close-sheet': closeSheet(); break;
