@@ -1,8 +1,10 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!-- <!doctype html> -->
+<html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<!-- لا شريط «ترجمة الصفحة» فوق التطبيق: هو تطبيق عربي، لا صفحة ويب تُترجَم -->
+<meta name="google" content="notranslate">
 <meta name="theme-color" content="#19222D" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1966,13 +1968,13 @@ function renderLogin(err=''){
       <div class="brand"><span class="brand-plate"><img src="${LOGO}" alt="SANAD CARS"></span>
         <p class="brand-sub">نظام الصناديق والتحويلات</p></div>
     </div>
-    <form class="login-card" id="loginForm" novalidate>
+    <form class="login-card" id="loginForm" novalidate autocomplete="off">
       <h2>تسجيل الدخول</h2><p>استعمل الحساب الذي أنشأه لك المدير.</p>
       ${err ? `<div class="form-err">${esc(err)}</div>` : ''}
       <div class="field"><label for="u">اسم المستخدم</label>
-        <input class="input" id="u" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required></div>
+        <input class="input" id="u" name="sc-user" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" required></div>
       <div class="field"><label for="p">كلمة المرور</label>
-        <div class="pw-wrap"><input class="input" id="p" type="password" autocomplete="current-password" dir="ltr" required>
+        <div class="pw-wrap"><input class="input" id="p" name="sc-code" type="password" autocomplete="off" dir="ltr" required>
         <button type="button" class="icon-btn" data-act="pw-toggle" aria-label="إظهار كلمة المرور">${ic('eye')}</button></div></div>
       <button class="btn btn-primary btn-block" id="loginBtn">دخول</button>
     </form>
@@ -1984,6 +1986,7 @@ function renderLogin(err=''){
     setBtnBusy($('#loginBtn'), true);
     try {
       const r = await api('login', { username:u, password:p });
+      const pf = $('#p'); if (pf) pf.value = '';   // لا يجد كروم كلمة سر ليعرض حفظها
       S.token = r.token; S._pw = p; S.locked = false;
       if (hasPin()) sessSave_(r.token); else localStorage.setItem(LS.token, r.token);
       loadApp();
@@ -6228,7 +6231,7 @@ function openUserForm(id){
   const u = id ? admUser(id) : null, edit = !!u;
   const self = edit && u.user_id === S.me.user.user_id;
   const f = { full_name:u?u.full_name:'', phone:u?u.phone:'', role:u?u.role:'', box_ids:new Set(u?(u.boxes||[]).map(b=>b.box_id):[]),
-    new_box:false, nb_name:'', nb_location:'', nb_type:'CASH', username:'', touched:false, nbTouched:false };
+    new_box:false, no_box:false, nb_name:'', nb_location:'', nb_type:'CASH', username:'', touched:false, nbTouched:false };
   const boxes = S.adm.boxes.filter(b => b.status === 'ACTIVE' || f.box_ids.has(b.box_id));
   openSheet(`${sheetHead(edit ? 'تعديل المستخدم' : 'مستخدم جديد')}
   <div class="sheet-body">
@@ -6248,6 +6251,8 @@ function openUserForm(id){
         <span class="radio sq"></span><span class="row-main"><b>${esc(b.name)}</b><small>${esc(keepersNames(b, u && u.user_id))}</small></span></button>`).join('')}
       ${edit ? '' : `<button type="button" class="pick" data-newbox aria-pressed="false">
         <span class="radio sq"></span><span class="row-main"><b>صندوق جديد باسمه</b><small>يُنشأ الصندوق ويُربط به مباشرة</small></span></button>
+      <button type="button" class="pick" data-nobox aria-pressed="false">
+        <span class="radio sq"></span><span class="row-main"><b>بدون صندوق</b><small>يُضاف الحساب الآن، ويُربط بصندوق لاحقاً من تعديل المستخدم</small></span></button>
       <div class="nb hidden" id="uf-nb">
         <div class="field"><label class="field-l" for="uf-nbname">اسم الصندوق</label><input class="input" id="uf-nbname" autocomplete="off"></div>
         <div class="field"><span class="field-l">النوع</span><div class="seg">${Object.keys(BOX_TYPE).map(t => `<button type="button" data-nbtype="${t}" aria-pressed="${t==='CASH'}">${BOX_TYPE[t]}</button>`).join('')}</div></div>
@@ -6266,6 +6271,7 @@ function openUserForm(id){
 function bindUserForm(sh, f, u){
   const edit = !!u, q = s => sh.querySelector(s);
   const show = (el, on) => { if (!el) return; if (on && el.classList.contains('hidden')) { el.classList.remove('hidden'); el.classList.add('reveal'); } else if (!on) el.classList.add('hidden'); };
+  const setNoBox = on => { f.no_box = on; const x = q('[data-nobox]'); if (x) x.setAttribute('aria-pressed', on); };
   const update = () => {
     const nameOk = f.full_name.trim().length >= 2;
     const roleOk = !!f.role;
@@ -6273,7 +6279,8 @@ function bindUserForm(sh, f, u){
     const keeper = f.role === 'KEEPER';
     q('#uf-boxes-l').innerHTML = keeper ? 'الصناديق التي يمسكها' : 'صناديق يمسكها بنفسه <small>(اختياري)</small>';
     const nbOk = !f.new_box || f.nb_name.trim().length >= 2;
-    const boxesOk = (!keeper || f.box_ids.size > 0 || f.new_box) && nbOk;
+    const hadNone = edit && !(u.boxes || []).length;   // أُضيف «بدون صندوق»: تعديله لا يفرض صندوقاً
+    const boxesOk = (!keeper || f.box_ids.size > 0 || f.new_box || f.no_box || hadNone) && nbOk;
     if (!edit) show(q('#uf-s-login'), nameOk && roleOk && boxesOk);
     const userOk = edit || /^[a-z0-9_.]{3,30}$/.test(f.username);
     const ok = nameOk && roleOk && boxesOk && userOk;
@@ -6299,10 +6306,21 @@ function bindUserForm(sh, f, u){
     const r = e.target.closest('[data-role]');
     if (r && !r.disabled) { f.role = r.dataset.role; sh.querySelectorAll('[data-role]').forEach(x => x.setAttribute('aria-pressed', x === r)); update(); }
     const b = e.target.closest('[data-box]');
-    if (b) { const id = b.dataset.box; f.box_ids.has(id) ? f.box_ids.delete(id) : f.box_ids.add(id); b.setAttribute('aria-pressed', f.box_ids.has(id)); update(); }
+    if (b) { const id = b.dataset.box; f.box_ids.has(id) ? f.box_ids.delete(id) : f.box_ids.add(id); b.setAttribute('aria-pressed', f.box_ids.has(id));
+      if (f.box_ids.size) setNoBox(false); update(); }
+    const nob = e.target.closest('[data-nobox]');
+    if (nob) {
+      setNoBox(!f.no_box);
+      if (f.no_box) {                     // «بدون صندوق» يمسح أي اختيار آخر
+        f.box_ids.clear(); sh.querySelectorAll('[data-box]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+        if (f.new_box) { f.new_box = false; const n = q('[data-newbox]'); if (n) n.setAttribute('aria-pressed', 'false'); show(q('#uf-nb'), false); }
+      }
+      update();
+    }
     const nb = e.target.closest('[data-newbox]');
     if (nb) {
       f.new_box = !f.new_box; nb.setAttribute('aria-pressed', f.new_box); show(q('#uf-nb'), f.new_box);
+      if (f.new_box) setNoBox(false);
       if (f.new_box && !f.nb_name) { f.nb_name = f.full_name.trim(); q('#uf-nbname').value = f.nb_name; }
       update();
     }
@@ -6324,8 +6342,9 @@ async function saveUserForm(f, u){
     } else {
       const akey = 'adminCreateUser:' + (f.username || '');
       const r = await api('adminCreateUser', { client_ref: refFor(akey),
-        full_name:f.full_name.trim(), phone:f.phone.trim(), role:f.role, username:f.username, box_ids:[...f.box_ids],
-        new_box: f.new_box ? { name:f.nb_name.trim(), type:f.nb_type, location:f.nb_location.trim() } : null
+        full_name:f.full_name.trim(), phone:f.phone.trim(), role:f.role, username:f.username,
+        box_ids: f.no_box ? [] : [...f.box_ids], no_box: !!f.no_box,
+        new_box: (f.new_box && !f.no_box) ? { name:f.nb_name.trim(), type:f.nb_type, location:f.nb_location.trim() } : null
       });
       clearRef(akey); openCreds(r, 'new'); afterAdminChange();
     }
