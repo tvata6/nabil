@@ -1,4 +1,4 @@
-<!-- <!doctype html> -->
+<!doctype html>
 <html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
@@ -51,7 +51,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+html{overscroll-behavior:none;touch-action:manipulation}
 body{min-height:100dvh;overscroll-behavior:none}
+img,a,svg{-webkit-user-drag:none;user-drag:none}
 .sheet-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -165,6 +167,27 @@ main.slide-in{animation:viewIn .2s cubic-bezier(.32,.72,0,1)}
 .t-amt small{font-size:14px;color:var(--muted);font-weight:400}
 .t-meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:12.5px}
 .t-note{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--paper);font-size:13px;color:var(--muted)}
+/* ملاحظة العملية: نصّها، وقلم التعديل، وسطر «عُدّلت» الذي يفتح كل النسخ */
+.note-box{position:relative;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--paper);
+  font-size:14px;line-height:1.6;color:var(--ink);word-break:break-word}
+.note-box .nt{white-space:pre-wrap}
+.note-box.has-pen{padding-inline-end:48px}
+.note-pen{position:absolute;inset-inline-end:6px;top:6px;width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:var(--petrol);background:transparent;border:0}
+.note-pen:active{background:var(--tint)}
+.note-pen svg.i{width:18px;height:18px}
+.note-meta{display:flex;align-items:center;gap:6px;margin:-8px 2px 14px;font-size:12.5px;color:var(--muted);
+  background:none;border:0;padding:4px 0;text-align:start}
+.note-meta svg.i{width:14px;height:14px;flex:none}
+.note-meta b{color:var(--petrol);font-weight:600}
+.note-add{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:12px;
+  border:1px dashed var(--line);background:transparent;color:var(--petrol);font-size:14px;font-weight:600}
+.note-add svg.i{width:17px;height:17px}
+.nv{padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px}
+.nv.cur{border-color:var(--petrol)}
+.nv-t{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.nv-t.empty{color:var(--faint);font-style:italic}
+.nv-m{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px;color:var(--muted)}
 .t-wait{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--amber-tint);color:var(--amber-ink);font-size:13px}
 .t-wait svg.i{width:16px;height:16px}
 .transit.watch{background:rgba(255,255,255,.07);color:#C9D3DC}
@@ -624,6 +647,9 @@ input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:d
 .login-card h2{margin:0 0 4px;font-size:20px;font-weight:600}
 .login-card > p{margin:0 0 20px;color:var(--muted)}
 .pw-wrap{position:relative}
+/* كلمة السر تُخفى بالتنسيق لا بـ type="password": كروم يعرض «حفظ كلمة المرور»
+   لكل حقل password مهما كتبنا من autocomplete="off"، أما هذا فلا يراه كلمة سر أصلاً */
+.pw-mask{-webkit-text-security:disc;text-security:disc}
 .pw-wrap .icon-btn{position:absolute;left:5px;top:5px;color:var(--faint)}
 .pw-wrap .input{padding-left:50px}
 [dir="ltr"] .pw-wrap .icon-btn{left:auto;right:5px}
@@ -1157,6 +1183,7 @@ const I = {
   logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
   server:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pen:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
   del:'<path d="M20 7H9l-5 5 5 5h11a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zM12 10l4 4M16 10l-4 4"/>',
   car:'<path d="M5 16h14M6.5 16v2M17.5 16v2M4 16v-3l2-5h12l2 5v3"/><path d="M7.5 13h.01M16.5 13h.01"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
@@ -1304,14 +1331,14 @@ const OFFLINE_OK = {
 const CACHEABLE = ['getMe', 'getOverview', 'listCustomers', 'listOrders', 'listEntries', 'listTransfers',
   'listCategories', 'listTransferTargets', 'catalogList', 'listSuppliers', 'listBrokers',
   'adminListUsers', 'getGlobalView', 'getOrder', 'listSupplierOrders', 'getSupplierOrder',
-  'catalogHistory', 'customerHistory', 'webGetSettings', 'getGlobalViewers'];
+  'catalogHistory', 'customerHistory', 'webGetSettings', 'getGlobalViewers', 'getNoteHistory'];
 
 const isOnline = () => navigator.onLine !== false;
 
 /* ---------- الذاكرة المحلية ---------- */
 function cacheKey_(action, payload){
   const p = payload || {};
-  const bits = [p.box_id, p.customer_id, p.order_id, p.supplier_id, p.so_id, p.car_id,
+  const bits = [p.entry_id, p.box_id, p.customer_id, p.order_id, p.supplier_id, p.so_id, p.car_id,
                 p.customer_nin, p.q, p.status].filter(Boolean).join('|');
   return action + (bits ? ':' + bits : '');
 }
@@ -1940,9 +1967,45 @@ async function apiDirect(action, payload={}){
   return j.data;
 }
 
+/* ============ التطبيق لا يتصرّف كمتصفح ============
+   كروم يتجاهل autocomplete="off" في حقول الاسم والهاتف والعنوان، فيعرض شريط
+   «الملء التلقائي» ونافذة «حفظ العنوان؟». أما القيمة غير المعروفة فيعاملها كودُه
+   نفسه على أنها «لا تملأ». نضعها على كل حقل يُرسم، الآن ولاحقاً. */
+const NO_FILL = 'sanad-nofill';
+function hardenField(el){
+  if (!el || el.dataset.hard) return;
+  if (el.tagName === 'INPUT' && /^(file|hidden|checkbox|radio|range|button|submit)$/i.test(el.type)) return;
+  el.setAttribute('autocomplete', NO_FILL);
+  el.setAttribute('data-lpignore', 'true');
+  el.setAttribute('data-1p-ignore', '');
+  el.setAttribute('data-form-type', 'other');
+  el.dataset.hard = '1';
+}
+function hardenAll(root){
+  (root || document).querySelectorAll('input, textarea').forEach(hardenField);
+  (root || document).querySelectorAll('form').forEach(f => f.setAttribute('autocomplete', NO_FILL));
+}
+new MutationObserver(list => {
+  for (const m of list) for (const n of m.addedNodes){
+    if (n.nodeType !== 1) continue;
+    if (n.matches && n.matches('input, textarea')) hardenField(n);
+    if (n.querySelectorAll) hardenAll(n);
+  }
+}).observe(document.documentElement, { childList:true, subtree:true });
+document.addEventListener('DOMContentLoaded', () => hardenAll(document));
+
+/* الضغط المطوّل على صورة أو رابط يفتح قائمة كروم (تنزيل الصورة، Lens، فتح في
+   علامة تبويب). في التطبيق لا قائمة إلا داخل الحقول، حيث يحتاج الموظف اللصق. */
+document.addEventListener('contextmenu', e => {
+  if (!e.target.closest('input, textarea, [contenteditable="true"]')) e.preventDefault();
+});
+
+const PW_MASK_OK = (() => { try { return CSS.supports('-webkit-text-security', 'disc'); } catch(e){ return false; } })();
+
 function pwField(id, label, autocomplete, hint){
   return `<div class="field"><label for="${id}">${label}</label>
-    <div class="pw-wrap"><input class="input" id="${id}" type="password" dir="ltr" autocomplete="${autocomplete}">
+    <div class="pw-wrap"><input class="input ${PW_MASK_OK ? 'pw-mask' : ''}" id="${id}" type="${PW_MASK_OK ? 'text' : 'password'}" dir="ltr"
+      autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore>
       <button type="button" class="icon-btn" data-act="pw-toggle" aria-label="إظهار كلمة المرور">${ic('eye')}</button></div>
     ${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
 }
@@ -1974,7 +2037,8 @@ function renderLogin(err=''){
       <div class="field"><label for="u">اسم المستخدم</label>
         <input class="input" id="u" name="sc-user" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" required></div>
       <div class="field"><label for="p">كلمة المرور</label>
-        <div class="pw-wrap"><input class="input" id="p" name="sc-code" type="password" autocomplete="off" dir="ltr" required>
+        <div class="pw-wrap"><input class="input ${PW_MASK_OK ? 'pw-mask' : ''}" id="p" name="sc-code" type="${PW_MASK_OK ? 'text' : 'password'}"
+          autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore dir="ltr" required>
         <button type="button" class="icon-btn" data-act="pw-toggle" aria-label="إظهار كلمة المرور">${ic('eye')}</button></div></div>
       <button class="btn btn-primary btn-block" id="loginBtn">دخول</button>
     </form>
@@ -5349,11 +5413,98 @@ function openEntry(id){
   openSheet(`${sheetHead('تفاصيل العملية')}<div class="sheet-body">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span class="row-ic ${m.cls}" style="width:46px;height:46px">${ic(m.icon)}</span>
       <div><div class="amt ${amtClass(e)}" style="font-size:24px">${e.direction==='IN'?'+':'−'} ${fmt(e.amount)} ${CUR[e.currency]||e.currency}</div><div class="hint" style="margin:0">${esc(m.title)}</div></div></div>
-    ${e.description?`<div class="t-note" style="margin:0 0 14px">${esc(e.description)}</div>`:''}
-    <dl class="dl">${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1].startsWith&&r[1].startsWith('<')?r[1]:esc(r[1])}</dd></div>`).join('')}</dl>
+    ${noteBlock(e)}
+    <dl class="dl">${rows.map(r=>{ const v = r[1] == null ? '' : String(r[1]);
+      return `<div><dt>${r[0]}</dt><dd>${v.startsWith('<') ? v : esc(v)}</dd></div>`; }).join('')}</dl>
   </div>
   ${e.can_void?`<div class="sheet-foot"><button class="btn btn-danger btn-block" data-act="void" data-id="${e.entry_id}">إلغاء هذه العملية</button></div>`:''}`);
 }
+/* ============ ملاحظة العملية: تُعدَّل وتُضاف، والقديم يبقى ============ */
+function canEditNote(e){
+  if (!e || e.note_locked || S.demo) return false;
+  if (/^(REVERSAL|TRANSFER_DIFF|TRANSFER_RETURN)$/.test(e.entry_type)) return false;
+  const me = S.me && S.me.user; if (!me) return false;
+  if (me.role === 'ADMIN' || me.role === 'ACCOUNTANT') return true;
+  return (e.note_owner || e.created_by) === me.user_id;
+}
+function noteBlock(e){
+  const can = canEditNote(e);
+  const edited = e.note_edits > 0
+    ? `<button class="note-meta" data-act="note-history" data-id="${e.entry_id}">${ic('clock')}
+        <span>عُدّلت${e.note_edits > 1 ? ` ${e.note_edits} مرات` : ''} · آخرها ${esc(e.note_edited_by_name || '')}</span>
+        <b>كل النسخ</b></button>` : '';
+  if (e.description) return `<div class="note-box ${can ? 'has-pen' : ''}"><span class="nt">${esc(e.description)}</span>${can ? `<button class="note-pen" data-act="note-edit" data-id="${e.entry_id}" aria-label="تعديل الملاحظة">${ic('pen')}</button>` : ''}</div>${edited}`;
+  return can ? `<button class="note-add" data-act="note-edit" data-id="${e.entry_id}">${ic('plus')}إضافة ملاحظة</button>${edited}` : edited;
+}
+/* كل نسخ القيد الواحد في الذاكرة: السجل، وآخر العمليات في الرئيسية */
+function entryCopies(id){
+  return [].concat(S.hist.items || [], (S.ov && S.ov.recent_entries) || []).filter(x => x.entry_id === id);
+}
+function isTransferLeg(e){ return !!e.transfer_id && /^TRANSFER_(OUT|IN)$/.test(e.entry_type); }
+/* الوصف الظاهر بعد تبديل الملاحظة: في التحويل تبقى مقدّمته «تحويل إلى…» كما هي */
+function withNote(e, note){
+  if (!isTransferLeg(e)) return note;
+  const old = e.note || '', d = e.description || '';
+  const head = old && d.endsWith(' - ' + old) ? d.slice(0, d.length - old.length - 3) : d;
+  return head + (note ? ' - ' + note : '');
+}
+function openNoteEdit(id){
+  const e = findEntry(id); if (!e || !canEditNote(e)) return;
+  const cur = e.note != null ? e.note : (e.description || '');
+  openSheet(`${sheetHead(cur ? 'تعديل الملاحظة' : 'إضافة ملاحظة')}<div class="sheet-body">
+    <div class="field"><label for="ne">${isTransferLeg(e) ? 'سبب التحويل' : 'الملاحظة'}</label>
+      <textarea class="input" id="ne" rows="4" maxlength="300" placeholder="اكتب الملاحظة">${esc(cur)}</textarea>
+      <div class="hint">${cur ? 'النسخة الحالية لا تُحذف: تبقى في سجلّ التعديلات مع اسم كاتبها.' : 'تُحفظ باسمك ووقتها.'}
+        المبلغ لا يتغيّر.</div></div></div>
+    <div class="sheet-foot"><button class="btn btn-primary btn-block" id="neBtn" data-act="note-save" data-id="${id}" disabled>حفظ الملاحظة</button></div>`,
+    { onMount: sh => {
+      const ta = sh.querySelector('#ne'), btn = sh.querySelector('#neBtn');
+      const upd = () => { const v = ta.value.trim(); btn.disabled = !v || v === cur.trim(); };
+      ta.addEventListener('input', upd); upd();
+      setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch(_){} }, 250);
+    }});
+}
+async function saveNote(id){
+  const e = findEntry(id); const ta = $('#ne'); if (!e || !ta) return;
+  const note = ta.value.trim(); if (!note) return;
+  const me = S.me.user;
+  // الشاشة تستجيب فوراً، والخادم يؤكد خلفها
+  const before = entryCopies(id).map(x => ({ x, d:x.description, n:x.note, c:x.note_edits, b:x.note_edited_by_name, a:x.note_edited_at }));
+  const desc = withNote(e, note);
+  entryCopies(id).forEach(x => { x.description = desc; x.note = note; x.note_edits = (x.note_edits || 0) + 1;
+    x.note_edited_by_name = me.full_name; x.note_edited_at = 'الآن'; });
+  openEntry(id); toast('حُفظت الملاحظة');
+  try {
+    const r = await api('editEntryNote', { entry_id:id, note });
+    entryCopies(id).forEach(x => { x.description = r.description; x.note = r.note;
+      const last = r.versions[r.versions.length - 1]; x.note_edits = r.versions.length - 1;
+      x.note_edited_by_name = last.by_name; x.note_edited_at = last.at; });
+    cachePut_('getNoteHistory', { entry_id:id }, { entry_id:id, versions:r.versions });
+    if ($('#sheets .note-box, #sheets .note-add')) openEntry(id);
+    S.trf.stale = true;
+  } catch(x){
+    before.forEach(o => { o.x.description = o.d; o.x.note = o.n; o.x.note_edits = o.c;
+      o.x.note_edited_by_name = o.b; o.x.note_edited_at = o.a; });
+    if ($('#sheets .note-box, #sheets .note-add')) openEntry(id);
+    toast(x.code === 'UNCHANGED' ? 'لم يتغيّر شيء في الملاحظة' : 'لم تُحفظ الملاحظة: ' + x.message, true);
+  }
+}
+function openNoteHistory(id){
+  openSheet(`${sheetHead('سجلّ الملاحظة')}<div class="sheet-body" id="nhBody">
+    <div class="sk" style="height:84px;border-radius:12px;margin-bottom:10px"></div>
+    <div class="sk" style="height:84px;border-radius:12px"></div></div>`);
+  return sheetLoad_('getNoteHistory', { entry_id:id }, 'nhBody', r => {
+    const vs = (r.versions || []).slice().reverse();
+    $('#nhBody').innerHTML = `<p class="hint" style="margin-top:0">لا يُحذف شيء: كل نسخة باقية مع اسم كاتبها ووقتها، والأحدث في الأعلى.</p>
+      ${vs.map((v, i) => `<div class="nv ${i === 0 ? 'cur' : ''}">
+        <div class="nv-t ${v.text ? '' : 'empty'}">${v.text ? esc(v.text) : 'بلا ملاحظة'}</div>
+        <div class="nv-m"><span>${v.original ? 'كتبها' : 'عدّلها'} <b>${esc(v.by_name || '')}</b></span>
+          <span class="num">${esc(String(v.at || ''))}</span>
+          ${i === 0 ? '<span class="tag green">الحالية</span>' : v.original ? '<span class="tag grey">الأصل</span>' : ''}</div>
+      </div>`).join('')}`;
+  });
+}
+
 function openVoid(id){
   const e = findEntry(id);
   openSheet(`${sheetHead('إلغاء العملية')}<div class="sheet-body">
@@ -5762,6 +5913,9 @@ document.addEventListener('click', async e => {
       break;
     // من يرى الصندوق العام، وفلتر حالة الكتالوج: كانا موصولَين بورقة
     // تسجيل الزبون وحدها، فلا تصلهما ضغطة من شاشتهما.
+    case 'note-edit': openNoteEdit(id); break;
+    case 'note-save': saveNote(id); break;
+    case 'note-history': openNoteHistory(id); break;
     case 'gv-pick': {
       S._gv = S._gv || []; S._gvTouched = true;
       const i = S._gv.indexOf(id);
@@ -6063,7 +6217,11 @@ document.addEventListener('click', async e => {
       catch(x){ setBtnBusy(el,false); toast(x.message, true); } break; }
     case 'logout': try { await api('logout'); } catch(_){} if (S.demo){ S.demo=false; localStorage.removeItem(LS.demo); } signOutLocal(); break;
     case 'pw-toggle': { const inp = el.closest('.pw-wrap').querySelector('input');
-      const show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+      let show;
+      if (inp.classList.contains('pw-mask') || inp.classList.contains('pw-shown')){
+        show = inp.classList.contains('pw-mask');
+        inp.classList.toggle('pw-mask', !show); inp.classList.toggle('pw-shown', show);
+      } else { show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; }
       el.innerHTML = show ? ic('eyeOff') : ic('eye');
       el.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
       inp.focus(); break; }
