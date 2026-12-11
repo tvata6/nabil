@@ -668,6 +668,15 @@ input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:d
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar.xl{width:104px;height:104px;border-radius:28px;font-size:38px;margin:0 auto}
 .ava-wrap{position:relative;display:inline-block;flex:none}
+/* الحضور: لمبة خضراء على صورة من التطبيق مفتوح أمامه الآن */
+.pres{position:relative;display:inline-flex;flex:none}
+.pres-dot{position:absolute;inset-inline-start:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;
+  background:#22c55e;border:2.5px solid var(--card);box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:presPulse 2.4s ease-out infinite}
+.pres.lg .pres-dot{width:17px;height:17px;bottom:2px;inset-inline-start:2px;border-width:3px}
+@keyframes presPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}70%,100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+@media (prefers-reduced-motion:reduce){.pres-dot{animation:none}}
+.pres-on{color:#15803d;font-weight:600}
+[data-theme="dark"] .pres-on{color:#4ade80}
 .ava-edit{position:absolute;inset-inline-end:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;
   background:var(--petrol);color:#fff;display:grid;place-items:center;border:2px solid var(--surface)}
 .ava-edit svg.i{width:13px;height:13px;stroke-width:2}
@@ -2239,7 +2248,7 @@ const SECTIONS = {
   adm: { staff:true, run: async () => {
     if (!isAdmin()) return;
     const r = await apiBg('adminListUsers', {});
-    S.adm = { loaded:true, users:r.users, boxes:r.boxes };
+    S.adm = { loaded:true, users:stampPresence(r.users), boxes:r.boxes };
   }},
   web: { staff:true, run: async () => {
     if (!isAdmin()) return;
@@ -2324,9 +2333,11 @@ let _pulseTimer = null;
 async function pulse(force){
   if (S.decoy || !S.token || S.locked || S.busy || document.hidden) return;
   let p;
-  try { p = await apiBg('getPulse'); }
+  const askPres = wantsPresence(); if (askPres) S._presAt = Date.now();
+  try { p = await apiBg('getPulse', askPres ? { presence:1 } : {}); }
   catch(e){ return; }                          // الشبكة منقطعة: النبضة التالية تتكفّل
   if (!p) return;
+  if (p.presence) applyPresence(p.presence);
 
   if (!p.v){                                   // خادم لم يُحدَّث بعد: السلوك القديم
     if (S.sig == null){ S.sig = p.sig; return; }
@@ -2467,6 +2478,7 @@ function afterRender(){
     clearTimeout(S._cq); S._cq = setTimeout(() => { rerender(); const el = $('#custQ'); if (el){ el.focus(); el.setSelectionRange(v.length, v.length); } }, 250); });
   if (S.view === 'transfers' && (!S.trf.loaded || S.trf.stale)) loadTransfers();
   if (S.view.startsWith('admin') && (!S.adm.loaded || S.adm.stale)) loadAdmin();
+  if (S.view === 'admin-users') presenceNow();
 }
 function skeleton(){
   // هيكل يشبه الشاشة الحقيقية: الفراغ المطابق يبدو أسرع من مربعات عشوائية
@@ -5364,6 +5376,7 @@ function closeSheet(instant){
 
 function closeSheetDom(instant){
   const sh = $('.sheet'), sc = $('.scrim');
+  S._userSheet = null;
   document.body.style.overflow = '';
   if (!sh) return;
   if (!_navPopping && !_navReplacing && NAV.length && NAV[NAV.length - 1].kind === 'sheet') NAV.pop();
@@ -6311,14 +6324,14 @@ async function loadAdmin(){
   S.adm.stale = false;
   try {
     const r = await api('adminListUsers');
-    S.adm = { loaded:true, users:r.users, boxes:r.boxes };
+    S.adm = { loaded:true, users:stampPresence(r.users), boxes:r.boxes };
   } catch(x){ S.adm.loaded = true; toast(x.message, true); }
   if (S.view.startsWith('admin')) rerender();
 }
 async function afterAdminChange(){
   try {
     const [adm, me, ov] = await Promise.all([api('adminListUsers'), api('getMe'), api('getOverview')]);
-    S.adm = { loaded:true, users:adm.users, boxes:adm.boxes };
+    S.adm = { loaded:true, users:stampPresence(adm.users), boxes:adm.boxes };
     S.me = Object.assign(me, { must_change_password:false }); S.ov = ov;
     if (!S.me.boxes.some(b => b.box_id === S.boxId)) S.boxId = S.me.default_box_id || (S.me.boxes[0]||{}).box_id || null;
     S.hist.loaded = false; S.trf.loaded = false;
@@ -6346,15 +6359,79 @@ function viewAdminUsers(){
     <p class="hint" style="margin:12px 4px 0">${active} نشط${users.length > active ? `، ${users.length - active} موقوف` : ''}</p>
   </div>`;
 }
+/* ============ الحضور (للمدير وحده) ============
+   الخادم يرسل «منذ كم ثانية» لا «في أي ساعة»، فلا يخطئ إن كانت ساعة الهاتف غير مضبوطة.
+   ونضيف إليه ما مضى منذ وصول الرد، فيبقى «منذ 5 د» صحيحاً حتى تصل النبضة التالية. */
+function presOf(u){
+  const p = u && u.presence; if (!p || !p._got) return null;
+  const extra = p._got ? Math.round((Date.now() - p._got) / 1000) : 0;
+  const ago = p.ago == null ? null : p.ago + extra;
+  return { online: !!p.online && extra < 120, ago };     // لا رد منذ دقيقتين: لا نجزم أنه متصل
+}
+function presLabel(u){
+  const p = presOf(u); if (!p) return '';
+  if (p.online) return '<span class="pres-on">متصل الآن</span>';
+  if (p.ago == null) return 'لم يظهر بعد';
+  if (p.ago < 60) return 'آخر ظهور: منذ لحظات';
+  if (p.ago < 3600) return `آخر ظهور: منذ ${Math.floor(p.ago / 60)} د`;
+  const d = new Date(Date.now() - p.ago * 1000);
+  const hm = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  return `آخر ظهور: ${dayLabel(localDate(d))} ${hm}`;
+}
+function presAvatar(u, cls, big){
+  const p = presOf(u), av = avatarHtml(u.user_id, u.full_name, cls);
+  return p && p.online ? `<span class="pres ${big ? 'lg' : ''}">${av}<span class="pres-dot" aria-label="متصل الآن"></span></span>` : av;
+}
+/* النبضة تجلب حال الجميع ما دامت شاشة المستخدمين أو بطاقة مستخدم مفتوحة */
+/* ما جاء من الذاكرة المحفوظة بلا ختم لا يُعرض: قد يكون عمره ساعات، فيُظهر «متصل» كاذباً */
+function stampPresence(users){
+  const now = Date.now();
+  (users || []).forEach(u => { if (u.presence) u.presence._got = now; });
+  return users;
+}
+/* فتح الشاشة أو البطاقة يسأل فوراً، مرة كل 10 ثوانٍ على الأكثر */
+function presenceNow(){
+  if (!wantsPresence() || Date.now() - (S._presAt || 0) < 10000) return;
+  S._presAt = Date.now(); pulse(true);
+}
+function wantsPresence(){ return isAdmin() && (S.view === 'admin-users' || !!S._userSheet); }
+function applyPresence(map){
+  if (!map || !S.adm || !S.adm.users) return;
+  const now = Date.now(); let changed = false;
+  S.adm.users.forEach(u => {
+    const n = map[u.user_id]; if (!n) return;
+    const before = JSON.stringify(presOf(u) && presOf(u).online);
+    u.presence = Object.assign({}, n, { _got: now });
+    if (before !== JSON.stringify(presOf(u).online)) changed = true;
+  });
+  if (S.view === 'admin-users') rerender();
+  if (S._userSheet && $('#presRow')) $('#presRow').innerHTML = presLabel(admUser(S._userSheet)) || '—';
+  if (changed && S._userSheet && $('#presAva')) $('#presAva').outerHTML = presAvaBig(admUser(S._userSheet));
+}
+function presAvaBig(u){
+  const off = u.status !== 'ACTIVE';
+  return `<button id="presAva" data-act="ava-open" data-id="${u.user_id}" class="ava-wrap">${presAvatar(u, off?'off':'', true)}<span class="ava-edit">${ic('camera')}</span></button>`;
+}
+/* التطبيق غاب عن الشاشة: نُعلم الخادم فوراً فتنطفئ اللمبة عند المدير الآن لا بعد دقيقة ونصف.
+   sendBeacon يصل حتى لو أُغلق التطبيق في نفس اللحظة. */
+function presenceAway(){
+  if (!S.token || S.demo || S.decoy || !S.api || !navigator.sendBeacon) return;
+  try { navigator.sendBeacon(S.api, new Blob([JSON.stringify({ action:'presenceAway', token:S.token, payload:{} })],
+    { type:'text/plain;charset=utf-8' })); } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) presenceAway(); });
+window.addEventListener('pagehide', presenceAway);
+
 function userRow(u){
   const self = u.user_id === S.me.user.user_id, off = u.status !== 'ACTIVE';
   const noBox = u.role === 'KEEPER' && !(u.boxes || []).length;
   const tag = off ? '<span class="tag grey">موقوف</span>' : self ? '<span class="tag green">أنت</span>'
     : noBox ? '<span class="tag amber">بلا صندوق</span>' : u.must_change_password ? '<span class="tag amber">لم يفعّل حسابه</span>' : '';
   return `<button class="row" data-act="adm-user" data-id="${u.user_id}">
-    ${avatarHtml(u.user_id, u.full_name, 'sm ' + (off?'off':''))}
+    ${presAvatar(u, 'sm ' + (off?'off':''))}
     <span class="row-main"><span class="row-title">${esc(u.full_name)}</span>
-      <span class="row-sub"><span>${ROLE[u.role]}</span>${(u.boxes||[]).length ? `<span>${esc(u.boxes.map(b=>b.name).join('، '))}</span>` : ''}</span></span>
+      <span class="row-sub"><span>${ROLE[u.role]}</span>${(u.boxes||[]).length ? `<span>${esc(u.boxes.map(b=>b.name).join('، '))}</span>` : ''}</span>
+      ${!self && !off && presOf(u) ? `<span class="row-sub"><span>${presLabel(u)}</span></span>` : ''}</span>
     <span class="row-end">${tag}</span>
   </button>`;
 }
@@ -6363,13 +6440,14 @@ function openUserDetail(id){
   const u = admUser(id); if (!u) return;
   const self = u.user_id === S.me.user.user_id, off = u.status !== 'ACTIVE';
   openSheet(`${sheetHead('المستخدم')}<div class="sheet-body">
-    <div class="profile" style="padding:2px 0 16px"><button data-act="ava-open" data-id="${u.user_id}" class="ava-wrap">${avatarHtml(u.user_id, u.full_name, off?'off':'')}<span class="ava-edit">${ic('camera')}</span></button>
+    <div class="profile" style="padding:2px 0 16px">${presAvaBig(u)}
       <div><b>${esc(u.full_name)}</b><span class="hint num" style="margin:0;display:block;text-align:start">${esc(u.username)}</span></div></div>
     <dl class="dl">
       <div><dt>الدور</dt><dd>${ROLE[u.role]}</dd></div>
       <div><dt>الصناديق</dt><dd>${(u.boxes||[]).length ? esc(u.boxes.map(b=>b.name).join('، ')) : 'لا يوجد'}</dd></div>
       ${u.phone ? `<div><dt>الهاتف</dt><dd class="num">${esc(normPhone(u.phone))}</dd></div>` : ''}
-      <div><dt>آخر دخول</dt><dd>${lastLogin(u)}</dd></div>
+      ${self ? '' : `<div><dt>آخر ظهور</dt><dd id="presRow">${presLabel(u) || '—'}</dd></div>`}
+      <div><dt>آخر دخول بكلمة المرور</dt><dd>${lastLogin(u)}</dd></div>
       <div><dt>الحالة</dt><dd>${off ? '<span class="tag grey">موقوف</span>' : u.must_change_password ? '<span class="tag amber">لم يغيّر كلمة المرور المؤقتة</span>' : '<span class="tag green">نشط</span>'}</dd></div>
     </dl>
     <div class="list menu" style="margin-top:14px">
@@ -6378,6 +6456,8 @@ function openUserDetail(id){
     </div>
   </div>
   ${self ? '' : `<div class="sheet-foot"><button class="btn ${off?'btn-soft':'btn-danger'} btn-block" data-act="${off?'adm-user-enable':'adm-user-disable'}" data-id="${id}">${off?'تفعيل الحساب':'إيقاف الحساب'}</button></div>`}`);
+  S._userSheet = id;
+  presenceNow();
 }
 
 function keepersNames(b, excludeId){
