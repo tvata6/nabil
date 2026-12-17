@@ -397,6 +397,36 @@ textarea.input{height:84px;padding:12px 14px;resize:none;line-height:1.5}
 .trk-card .mc-head .ic,.trk-card .mc-head svg{width:16px;height:16px}
 .trk-msg{padding:12px 14px;border-radius:12px;background:var(--line-2);font-size:14px;line-height:1.7;word-break:break-word}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
+/* تصفية العمليات */
+.hist-bar{display:flex;gap:8px;align-items:flex-start}.hist-bar .chips{flex:1;min-width:0}
+.chip-flt{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;margin-top:2px;color:var(--petrol);border-color:var(--petrol)}
+.chip-flt svg{width:17px;height:17px}
+.flt-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flt-tag{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--line-2);color:var(--ink)}
+.flt-clear{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--petrol);padding:4px 6px}
+.flt-clear svg{width:14px;height:14px}
+.flt-sum{margin-top:12px;padding:16px}
+.flt-grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.flt-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.flt-grid small,.flt-one small{font-size:12.5px;color:var(--muted)}
+.flt-grid b{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt-one{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.flt-one small{width:100%}.flt-one b{font-size:24px}
+.flt-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+.flt-note{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+.flt-cats{padding:6px 14px}
+.flt-cat{display:block;width:100%;text-align:start;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.flt-cat:last-child{border-bottom:0}
+.flt-cat-h{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.flt-cat small{font-size:11.5px;color:var(--muted)}
+.flt-bar{display:block;height:6px;border-radius:3px;background:var(--line-2);margin:6px 0 4px;overflow:hidden}
+.flt-bar i{display:block;height:100%;border-radius:3px;background:var(--petrol)}
+.flt-form .f-sec{margin-bottom:18px}
+.flt-form .f-l{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.flt-form .f-l small{font-weight:400;color:var(--muted);margin-inline-start:6px}
+.flt-form .f-dates,.flt-form .f-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.flt-form .f-two{margin-top:0}
+.flt-form .f-dates>.field,.flt-form .f-two>.field{min-width:0}.flt-form .f-dates .input,.flt-form .f-two .input{width:100%;min-width:0}
+.f-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .vy-prev{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:var(--line-2)}
 .vy-group{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .vy-group input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--petrol)}
@@ -1182,6 +1212,7 @@ const I = {
   chev:'<path d="m15 6-6 6 6 6"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
   check:'<path d="M5 12.5 10 17.5 19 7"/>',
   box:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   back:'<path d="m9 6 6 6-6 6"/>',
@@ -1340,14 +1371,15 @@ const OFFLINE_OK = {
 const CACHEABLE = ['getMe', 'getOverview', 'listCustomers', 'listOrders', 'listEntries', 'listTransfers',
   'listCategories', 'listTransferTargets', 'catalogList', 'listSuppliers', 'listBrokers',
   'adminListUsers', 'getGlobalView', 'getOrder', 'listSupplierOrders', 'getSupplierOrder',
-  'catalogHistory', 'customerHistory', 'webGetSettings', 'getGlobalViewers', 'getNoteHistory'];
+  'catalogHistory', 'customerHistory', 'webGetSettings', 'getGlobalViewers', 'getNoteHistory',
+  'searchEntries', 'getFilterOptions'];
 
 const isOnline = () => navigator.onLine !== false;
 
 /* ---------- الذاكرة المحلية ---------- */
 function cacheKey_(action, payload){
   const p = payload || {};
-  const bits = [p.entry_id, p.box_id, p.customer_id, p.order_id, p.supplier_id, p.so_id, p.car_id,
+  const bits = [p.fk, p.entry_id, p.box_id, p.customer_id, p.order_id, p.supplier_id, p.so_id, p.car_id,
                 p.customer_nin, p.q, p.status].filter(Boolean).join('|');
   return action + (bits ? ':' + bits : '');
 }
@@ -2085,7 +2117,7 @@ function signOutLocal(){
   S.cat = { items:[], counts:{}, loaded:false, q:'', status:'', sig:'' };
   S.glob = { data:null };
   S.adm = { loaded:false, users:[], boxes:[] };
-  S.cats = null; S.targets = null; S.order = null; S.so = null; S.webAdm = null; S.pv = null; S.orders = null;
+  S.cats = null; S.targets = null; S.order = null; S.so = null; S.webAdm = null; S.pv = null; S.orders = null; S.flt = null; S.fltOpts = null; S.fltDraft = null;
   S.boxId = null; S.ovRaw = null; S.sig = null; S._prefetched = false;
   S._pw = null; S.view = 'home';
   renderLogin();
@@ -2673,6 +2705,15 @@ function followUpItems(incoming, watching, otherIncoming){
     text:`${failed} عملية لم تُقبل، راجعها`, n:failed });
   else if (queued && !isOnline()) tech.push({ k:'sync', icon:'cloudOff', cls:'tr', act:'sync-open',
     text:`${queued} عملية بانتظار المزامنة`, n:queued });
+  // محاولات دخول خاطئة متكررة في آخر 24 ساعة (للمدير وحده، يرسلها الخادم له فقط)
+  const sec = (S.ov.security_alerts || []);
+  if (sec.length){
+    // الاسم كتبه من يحاول الدخول، أيّاً كان: سطر العرض يحوّله نصاً (esc)، وهنا نقصّه فقط
+    const names = [...new Set(sec.map(a => String(a.name || a.username || '').slice(0, 40)))];
+    tech.push({ k:'sec', icon:'lock', cls:'out', act:'adm-users',
+      text: names.length === 1 ? `محاولات دخول خاطئة متكررة باسم «${names[0]}» · أُقفل 15 دقيقة`
+                               : `محاولات دخول خاطئة متكررة على ${names.length} حسابات`, n:1 });
+  }
   if (otherIncoming) tech.push({ k:'other', icon:'swap', cls:'tr', act:'tab', v:'transfers',
     text:`${otherIncoming} تحويل ينتظر تأكيدك في صناديق أخرى`, n:otherIncoming });
 
@@ -2795,7 +2836,8 @@ function amtClass(e){
   return 'out';
 }
 
-function entryRow(e){
+function entryRow(e, showBox){
+  showBox = showBox === true;   // تُستدعى أحياناً عبر map فيصلها رقم الصف
   const m = entryMeta(e);
   if (e.queued) return `<div class="row ${isOnline() ? '' : 'queued'}">
     <span class="row-ic ${isOnline() ? (e.direction === 'IN' ? 'in' : 'out') : 'tr'}">${ic(isOnline() ? (e.direction === 'IN' ? 'in' : 'out') : 'clock')}</span>
@@ -2807,7 +2849,8 @@ function entryRow(e){
   return `<button class="row" data-act="entry" data-id="${e.entry_id}">
     <span class="row-ic ${m.cls}">${ic(m.icon)}</span>
     <span class="row-main"><span class="row-title">${esc(m.title)}</span>
-      <span class="row-sub"><span>${esc(e.entry_type==='EXPENSE'?e.category_name:typeLabel(e))}</span><span>${timeOf(e.created_at)}</span>
+      <span class="row-sub"><span>${esc(e.entry_type==='EXPENSE'?e.category_name:typeLabel(e))}</span>${showBox && e.box_name ? `<span>${esc(e.box_name)}</span>` : `<span>${timeOf(e.created_at)}</span>`}
+      ${showBox && e.approval === 'PENDING' ? '<span class="tag amber">معلّق</span>' : ''}${showBox && e.approval === 'REJECTED' ? '<span class="tag red">مرفوض</span>' : ''}
       ${e.queued ? (isOnline() ? '' : '<span class="tag amber">بانتظار المزامنة</span>') : (!e.verified?'<span class="tag amber">غير مؤكد</span>':'')}${e.status==='VOIDED'?'<span class="tag grey">ملغى</span>':''}</span></span>
     <span class="row-end"><span class="amt ${amtClass(e)}">${sign} ${fmt(e.amount)}${e.currency!=='DZD'?' '+(CUR[e.currency]||e.currency):''}</span>
       ${e.balance_after!=null?`<span class="row-bal num">${fmt(e.balance_after)}</span>`:''}</span>
@@ -2844,7 +2887,176 @@ function isMineSender(t){
 
 /* ---------------- History ---------------- */
 const HIST_FILTERS = [['all','الكل'],['in','دخل'],['out','مصروف'],['tr','تحويلات']];
+/* ============ تصفية العمليات (للمدير والمحاسب، على كل الصناديق) ============ */
+const FLT_PRESETS = [['today','اليوم'],['yesterday','أمس'],['week','هذا الأسبوع'],['month','هذا الشهر'],
+                     ['lastmonth','الشهر الماضي'],['year','هذه السنة']];
+const FLT_TYPES = [['','الكل'],['IN','دخل'],['OUT','مصروف'],['TRF','تحويلات']];
+const FLT_APPROVAL = [['','الكل'],['PENDING','معلّقة'],['APPROVED','معتمدة'],['REJECTED','مرفوضة']];
+
+/* الأسبوع يبدأ الأحد، كما في الجزائر */
+function presetRange(k){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const day = n => localDate(new Date(Date.now() - n * 864e5));
+  if (k === 'today') return [day(0), day(0)];
+  if (k === 'yesterday') return [day(1), day(1)];
+  if (k === 'week') return [day(d.getDay()), day(0)];
+  if (k === 'month') return [localDate(new Date(y, m, 1)), localDate(new Date(y, m + 1, 0))];
+  if (k === 'lastmonth') return [localDate(new Date(y, m - 1, 1)), localDate(new Date(y, m, 0))];
+  if (k === 'year') return [localDate(new Date(y, 0, 1)), localDate(new Date(y, 11, 31))];
+  return ['', ''];
+}
+function fltDefault(){
+  const r = presetRange('month');
+  return { preset:'month', from:r[0], to:r[1], type:'', category_ids:[], q:'', box_id:'', created_by:'', approval:'' };
+}
+function fltState(){ return S.flt || (S.flt = { on:false, f:fltDefault(), items:[], count:0, res:null, loading:false }); }
+function fltKey(f){ return JSON.stringify([f.from, f.to, f.type, f.category_ids.slice().sort(), f.q.trim(), f.box_id, f.created_by, f.approval]); }
+function fltPayload(f, offset){
+  return { fk:fltKey(f), from:f.from, to:f.to, type:f.type, category_ids:f.category_ids, q:f.q.trim(),
+           box_id:f.box_id, created_by:f.created_by, approval:f.approval, offset:offset || 0, limit:100 };
+}
+function fltOpts(){ const h = cacheGet_('getFilterOptions', {}); return (S.fltOpts || (h && h.data) || null); }
+function fltCatName(id){ const o = fltOpts(); const c = o && o.categories.find(x => x.category_id === id);
+  return c ? c.name : ((S.cats || []).find(x => x.category_id === id) || {}).name || ''; }
+function fltDateLabel(s){ if (!s) return ''; const d = new Date(s + 'T00:00:00'); return dateFmt().format(d); }
+
+/* ملخّص التصفية الحالية في سطر، يظهر فوق النتائج */
+function fltSummary(f){
+  const parts = [];
+  const pr = FLT_PRESETS.find(p => p[0] === f.preset);
+  parts.push(pr ? pr[1] : (f.from || f.to) ? `${fltDateLabel(f.from) || '…'} ← ${fltDateLabel(f.to) || '…'}` : 'كل الفترات');
+  if (f.type) parts.push(FLT_TYPES.find(t => t[0] === f.type)[1]);
+  if (f.category_ids.length) parts.push(f.category_ids.length === 1 ? fltCatName(f.category_ids[0]) : `${f.category_ids.length} تصنيفات`);
+  if (f.q.trim()) parts.push(`«${f.q.trim()}»`);
+  const o = fltOpts();
+  if (f.box_id) parts.push(((o && o.boxes.find(b => b.box_id === f.box_id)) || {}).name || 'صندوق');
+  else parts.push('كل الصناديق');
+  if (f.created_by) parts.push(((o && o.users.find(u => u.user_id === f.created_by)) || {}).full_name || 'موظف');
+  if (f.approval) parts.push(FLT_APPROVAL.find(a => a[0] === f.approval)[1]);
+  return parts;
+}
+function fltActiveCount(f){
+  return (f.type?1:0) + (f.category_ids.length?1:0) + (f.q.trim()?1:0) + (f.box_id?1:0) + (f.created_by?1:0) + (f.approval?1:0);
+}
+
+function viewFiltered(){
+  const F = fltState(), f = F.f, r = F.res;
+  const dzd = r && r.totals && r.totals.DZD || { in:0, out:0, net:0 };
+  const fx = r ? Object.keys(r.totals || {}).filter(c => c !== 'DZD') : [];
+  const groups = [];
+  F.items.forEach(e => { const g = groups[groups.length-1]; if (g && g.d === e.entry_date) g.items.push(e); else groups.push({ d:e.entry_date, items:[e] }); });
+  const maxCat = r && r.by_category.length ? r.by_category[0].total : 0;
+  const showCats = r && r.by_category.length > 1 && f.type !== 'IN' && f.type !== 'TRF';
+  return `<div class="page-head"><h1>نتائج التصفية</h1><button class="link" data-act="flt-open">تعديل</button></div>
+  <div class="page" style="padding-top:8px">
+    <div class="flt-tags">${fltSummary(f).map(t => `<span class="flt-tag">${esc(t)}</span>`).join('')}
+      <button class="flt-clear" data-act="flt-clear">${ic('x')}إلغاء التصفية</button></div>
+    ${!r ? `<div class="sk" style="height:118px;border-radius:14px;margin-top:12px"></div><div class="sk" style="height:260px;border-radius:14px;margin-top:12px"></div>` : `
+    <div class="card flt-sum">
+      ${f.type === 'TRF' ? `<div class="flt-one"><small>مجموع التحويلات</small><b class="num">${fmt(r.transfers.total)}</b><span>دج</span></div>` : `
+      <div class="flt-grid">
+        ${f.type !== 'OUT' ? `<div><small>دخل</small><b class="num amt in">${fmt(dzd.in)}</b></div>` : ''}
+        ${f.type !== 'IN' ? `<div><small>مصروف</small><b class="num amt out">${fmt(dzd.out)}</b></div>` : ''}
+        ${!f.type ? `<div><small>الصافي</small><b class="num">${dzd.net < 0 ? '−' : ''}${fmt(Math.abs(dzd.net))}</b></div>` : ''}
+      </div>`}
+      <div class="flt-meta"><span>${r.count} عملية</span><span>بالدينار</span>
+        ${fx.map(c => `<span>${esc(c)}: ${r.totals[c].in ? '+' + fmt(r.totals[c].in) + ' ' : ''}${r.totals[c].out ? '−' + fmt(r.totals[c].out) : ''}</span>`).join('')}</div>
+      ${!f.type && r.other_count ? `<div class="flt-note">${r.other_count} عملية ليست دخلاً ولا مصروفاً (رصيد افتتاحي، شراء دولار، تسوية) تظهر في القائمة ولا تدخل المجموع.</div>` : ''}
+      ${!f.type && r.transfers.count ? `<div class="flt-note">التحويلات بين الصناديق (${r.transfers.count}) لا تُحسب دخلاً ولا مصروفاً.</div>` : ''}
+    </div>
+    ${showCats ? `<div class="sec-h" style="margin-top:18px"><h2>المصروف حسب التصنيف</h2></div>
+      <div class="card flt-cats">${r.by_category.map(c => `<button class="flt-cat" data-act="flt-only-cat" data-id="${esc(c.category_id)}">
+        <span class="flt-cat-h"><span>${esc(c.name)}</span><b class="num">${fmt(c.total)}</b></span>
+        <span class="flt-bar"><i style="width:${maxCat ? Math.max(3, Math.round(c.total / maxCat * 100)) : 0}%"></i></span>
+        <small>${c.count} عملية · ${dzd.out ? Math.round(c.total / dzd.out * 100) : 0}%</small></button>`).join('')}</div>` : ''}
+    ${!groups.length ? `<div class="card empty" style="margin-top:16px">${ic('list')}<b>لا توجد عمليات بهذه التصفية</b>جرّب فترة أوسع أو تصفية أخرى.</div>`
+      : groups.map(g => `<div class="date-h">${dayLabel(g.d)}</div><div class="list">${g.items.map(e => entryRow(e, true)).join('')}</div>`).join('')}
+    ${F.items.length < r.count ? `<button class="btn btn-ghost btn-block" style="margin-top:14px" data-act="flt-more">عرض ${Math.min(100, r.count - F.items.length)} أخرى من ${r.count - F.items.length}</button>` : ''}`}
+  </div>`;
+}
+
+async function runFilter(more){
+  const F = fltState();
+  const payload = fltPayload(F.f, more ? F.items.length : 0);
+  if (!more){
+    // نفس التصفية من قبل: النتيجة المحفوظة تظهر فوراً، والخادم يصحّحها خلفها
+    const hit = cacheGet_('searchEntries', payload);
+    F.res = hit ? hit.data : null; F.items = hit ? hit.data.items.slice() : []; F.count = hit ? hit.data.count : 0;
+    if (S.view === 'history') rerender();
+  }
+  const key = fltKey(F.f);
+  try {
+    const r = await api('searchEntries', payload);
+    if (fltKey(F.f) !== key || !F.on) return;          // غيّر التصفية أثناء الانتظار
+    if (more){ F.items = F.items.concat(r.items); }
+    else { F.res = r; F.items = r.items.slice(); F.count = r.count; }
+    if (S.view === 'history') rerender();
+  } catch(x){
+    toast(x.message, true);
+    if (!F.res){ F.on = false; if (S.view === 'history') rerender(); }
+  }
+}
+
+function openFilter(){
+  const F = fltState();
+  S.fltDraft = JSON.parse(JSON.stringify(F.f));
+  const d = S.fltDraft;
+  const o = fltOpts();
+  const cats = (o ? o.categories : (S.cats || [])).filter(c => c.status !== 'INACTIVE' && c.status !== 'DISABLED' || d.category_ids.includes(c.category_id));
+  const seg = (list, cur, act) => `<div class="seg" role="group">${list.map(x => `<button type="button" data-act="${act}" data-v="${x[0]}" aria-pressed="${cur === x[0]}">${x[1]}</button>`).join('')}</div>`;
+  openSheet(`${sheetHead('تصفية العمليات')}<div class="sheet-body flt-form">
+    <div class="f-sec"><div class="f-l">الفترة</div>
+      <div class="chips wrap">${FLT_PRESETS.map(p => `<button type="button" class="chip" data-act="flt-preset" data-v="${p[0]}" aria-pressed="${d.preset === p[0]}">${p[1]}</button>`).join('')}</div>
+      <div class="f-dates">
+        <div class="field"><label class="field-l" for="fFrom">من</label><input class="input" type="date" id="fFrom" value="${esc(d.from)}"></div>
+        <div class="field"><label class="field-l" for="fTo">إلى</label><input class="input" type="date" id="fTo" value="${esc(d.to)}"></div>
+      </div></div>
+    <div class="f-sec"><div class="f-l">النوع</div>${seg(FLT_TYPES, d.type, 'flt-type')}</div>
+    <div class="f-sec ${d.type === 'IN' || d.type === 'TRF' ? 'hidden' : ''}" id="fCatSec"><div class="f-l">التصنيف <small>اختر واحداً أو أكثر</small></div>
+      <div class="chips wrap">${cats.map(c => `<button type="button" class="chip" data-act="flt-cat" data-id="${esc(c.category_id)}" aria-pressed="${d.category_ids.includes(c.category_id)}">${esc(c.name)}</button>`).join('')}</div></div>
+    <div class="f-sec"><label class="f-l" for="fQ">بحث بالاسم أو الوصف</label>
+      <input class="input" id="fQ" value="${esc(d.q)}" placeholder="مثلاً: محسن" enterkeyhint="search"></div>
+    <div class="f-sec f-two">
+      <div class="field"><label class="field-l" for="fBox">الصندوق</label><select class="input" id="fBox">
+        <option value="">كل الصناديق</option>${(o ? o.boxes : []).map(b => `<option value="${esc(b.box_id)}" ${d.box_id === b.box_id ? 'selected' : ''}>${esc(b.name)}${b.status !== 'ACTIVE' ? ' (موقوف)' : ''}</option>`).join('')}</select></div>
+      <div class="field"><label class="field-l" for="fBy">سجّلها</label><select class="input" id="fBy">
+        <option value="">كل الموظفين</option>${(o ? o.users : []).map(u => `<option value="${esc(u.user_id)}" ${d.created_by === u.user_id ? 'selected' : ''}>${esc(u.full_name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="f-sec"><div class="f-l">حالة الموافقة</div>${seg(FLT_APPROVAL, d.approval, 'flt-appr')}</div>
+  </div>
+  <div class="sheet-foot f-foot"><button class="btn btn-ghost" data-act="flt-reset">إعادة الضبط</button>
+    <button class="btn btn-primary" data-act="flt-apply">عرض النتائج</button></div>`,
+  { full:true, onMount: sh => {
+    const from = sh.querySelector('#fFrom'), to = sh.querySelector('#fTo');
+    const custom = () => { d.preset = 'custom'; d.from = from.value; d.to = to.value;
+      sh.querySelectorAll('[data-act="flt-preset"]').forEach(x => x.setAttribute('aria-pressed', 'false')); };
+    from.addEventListener('change', custom); to.addEventListener('change', custom);
+    sh.querySelector('#fQ').addEventListener('input', e => { d.q = e.target.value; });
+    sh.querySelector('#fQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyFilter(); } });
+    sh.querySelector('#fBox').addEventListener('change', e => { d.box_id = e.target.value; });
+    sh.querySelector('#fBy').addEventListener('change', e => { d.created_by = e.target.value; });
+  }});
+  // الخيارات: من الذاكرة فوراً، ومن الخادم خلفها
+  if (!S.fltOpts) api('getFilterOptions', {}).then(r => {
+    S.fltOpts = r;
+    if ($('#fBox') && !o) { closeSheet(true); openFilter(); }
+  }).catch(() => {});
+}
+function fltSeg(el, act){ el.closest('.seg').querySelectorAll(`[data-act="${act}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === el))); }
+function applyFilter(){
+  const d = S.fltDraft; if (!d) return;
+  const from = $('#fFrom'), to = $('#fTo');
+  if (from) d.from = from.value; if (to) d.to = to.value;
+  if (d.from && d.to && d.from > d.to) return toast('تاريخ البداية بعد تاريخ النهاية', true);
+  if (d.type === 'IN' || d.type === 'TRF') d.category_ids = [];
+  const F = fltState(); F.f = d; F.on = true; F.res = null; F.items = [];
+  closeSheet(true);
+  if (S.view !== 'history'){ S.view = 'history'; renderShell(false); } else rerender();
+  runFilter();
+}
+
 function viewHistory(){
+  if (staff() && S.flt && S.flt.on) return viewFiltered();
   const box = currentBox();
   const items = S.hist.items.filter(e => {
     const tr = /^TRANSFER_/.test(e.entry_type);
@@ -2857,7 +3069,8 @@ function viewHistory(){
   items.forEach(e => { const g = groups[groups.length-1]; if (g && g.d === e.entry_date) g.items.push(e); else groups.push({ d:e.entry_date, items:[e] }); });
   return `<div class="page-head"><h1>السجل</h1>${box?`<button class="link" data-act="switch-box">${esc(box.name)}</button>`:''}</div>
   <div class="page" style="padding-top:8px">
-    <div class="chips" role="group" aria-label="تصفية">${HIST_FILTERS.map(f=>`<button class="chip" data-act="hfilter" data-f="${f[0]}" aria-pressed="${S.hist.filter===f[0]}">${f[1]}</button>`).join('')}</div>
+    <div class="hist-bar"><div class="chips" role="group" aria-label="تصفية">${HIST_FILTERS.map(f=>`<button class="chip" data-act="hfilter" data-f="${f[0]}" aria-pressed="${S.hist.filter===f[0]}">${f[1]}</button>`).join('')}</div>
+      ${staff() ? `<button class="chip chip-flt" data-act="flt-open" aria-label="تصفية">${ic('filter')}</button>` : ''}</div>
     ${!S.hist.loaded ? `<div class="sk" style="height:300px;margin-top:16px;border-radius:14px"></div>`
       : !groups.length ? `<div class="card empty" style="margin-top:16px">${ic('list')}<b>لا توجد عمليات هنا</b>جرّب تصفية أخرى.</div>`
       : groups.map(g=>`<div class="date-h">${dayLabel(g.d)}</div><div class="list">${g.items.map(entryRow).join('')}</div>`).join('')}
@@ -5410,7 +5623,8 @@ async function pickBox(id){
 }
 
 /* ---------------- Entry detail & void ---------------- */
-function findEntry(id){ return S.hist.items.find(e=>e.entry_id===id) || S.ov.recent_entries.find(e=>e.entry_id===id); }
+function findEntry(id){ return S.hist.items.find(e=>e.entry_id===id) || S.ov.recent_entries.find(e=>e.entry_id===id)
+  || ((S.flt && S.flt.items) || []).find(e=>e.entry_id===id); }
 function openEntry(id){
   const e = findEntry(id); if (!e) return;
   const m = entryMeta(e);
@@ -5947,6 +6161,21 @@ document.addEventListener('click', async e => {
     case 'void': openVoid(id); break;
     case 'void-go': doVoid(id, el); break;
     case 'hfilter': S.hist.filter = el.dataset.f; rerender(); break;
+    case 'flt-open': openFilter(); break;
+    case 'flt-apply': applyFilter(); break;
+    case 'flt-reset': { const keep = fltDefault(); S.fltDraft = keep; closeSheet(true); fltState().f = keep; openFilter(); break; }
+    case 'flt-clear': fltState().on = false; S.flt.res = null; S.flt.items = []; rerender(); break;
+    case 'flt-more': setBtnBusy(el, true); runFilter(true); break;
+    case 'flt-preset': { const d = S.fltDraft, r = presetRange(el.dataset.v); d.preset = el.dataset.v; d.from = r[0]; d.to = r[1];
+      $('#fFrom').value = r[0]; $('#fTo').value = r[1];
+      el.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === el))); tap(); break; }
+    case 'flt-type': { S.fltDraft.type = el.dataset.v; fltSeg(el, 'flt-type');
+      $('#fCatSec').classList.toggle('hidden', el.dataset.v === 'IN' || el.dataset.v === 'TRF'); tap(); break; }
+    case 'flt-appr': S.fltDraft.approval = el.dataset.v; fltSeg(el, 'flt-appr'); tap(); break;
+    case 'flt-cat': { const ids = S.fltDraft.category_ids, i = ids.indexOf(id);
+      if (i === -1) ids.push(id); else ids.splice(i, 1); el.setAttribute('aria-pressed', String(i === -1)); tap(); break; }
+    case 'flt-only-cat': { const F = fltState(); F.f = Object.assign({}, F.f, { category_ids:[id], type: F.f.type === 'IN' ? '' : F.f.type });
+      F.res = null; F.items = []; rerender(); runFilter(); break; }
     case 'hmore': setBtnBusy(el, true); loadHistory(true); break;
     case 'ttab': S.trf.tab = el.dataset.t; rerender(); break;
     case 't-confirm': openConfirm(id); break;
