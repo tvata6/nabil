@@ -1,4 +1,4 @@
-<!doctype html>
+<!-- <!doctype html> -->
 <html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
@@ -401,11 +401,66 @@ textarea.input{height:84px;padding:12px 14px;resize:none;line-height:1.5}
 .hist-bar{display:flex;gap:8px;align-items:flex-start}.hist-bar .chips{flex:1;min-width:0}
 .chip-flt{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0;margin-top:2px;color:var(--petrol);border-color:var(--petrol)}
 .chip-flt svg{width:17px;height:17px}
+/* نتائج التصفية: كشف حساب */
+.frx{background:var(--surface);min-height:100%;padding:calc(14px + var(--safe-t)) 20px 28px}
+.fx-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--faint)}
+.fx-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+.fx-x svg{width:16px;height:16px}
+.fx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:4px}
+.fx-ttl{min-width:0}
+.fx-head h1{margin:0;font-size:26px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.fx-sub{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
+.fx-edit{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;background:var(--petrol-tint);color:var(--petrol);font-size:13px;font-weight:600}
+.fx-edit svg{width:16px;height:16px}
+.fx-fig{margin-top:26px}
+.fx-fig .lbl{font-size:13px;color:var(--muted)}
+.fx-fig .big{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.fx-fig .big b{font-size:44px;font-weight:700;letter-spacing:-1.5px;line-height:1.15}
+.fx-fig .big span{font-size:15px;color:var(--faint)}
+.fx-delta{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.fx-delta i{font-style:normal;font-weight:600}.fx-delta i.bad{color:var(--out)}.fx-delta i.good{color:var(--in)}
+.fx-chart{margin-top:22px}
+.fx-bars{height:70px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.fx-bars i{flex:1;min-width:1px;background:color-mix(in srgb,var(--petrol) 80%,var(--surface));border-radius:2px 2px 0 0}
+.fx-bars i.pk{background:var(--ink)}.fx-bars i.neg{background:color-mix(in srgb,var(--out) 70%,var(--surface))}
+.fx-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:5px}
+.fx-peak{font-size:11.5px;color:var(--muted);margin-top:8px}.fx-peak b{color:var(--ink);font-weight:600}
+.fx-stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:22px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.fx-stats div{padding:12px 0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fx-stats div+div{border-inline-start:1px solid var(--line-2);padding-inline-start:14px}
+.fx-stats small{font-size:11.5px;color:var(--faint)}
+.fx-stats b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-stats b.in{color:var(--in)}.fx-stats b.out{color:var(--out)}
+.fx-notes{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:12px;color:var(--muted)}
+.fx-notes span::before{content:"• ";color:var(--faint)}
+.fx-sec{margin-top:28px}
+.fx-sec h2{margin:0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.fx-sec h2 small{font-size:12px;color:var(--faint);font-weight:400}
+.fx-stack{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:12px 0 6px;gap:2px}
+.fx-who,.fx-cat{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:13.5px;width:100%;text-align:start}
+.fx-who:last-child{border-bottom:0}
+.fx-who .dot{width:9px;height:9px;border-radius:3px;flex:none}
+.fx-who .n,.fx-cat .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
+.fx-who .p,.fx-cat .p{color:var(--faint);font-size:12px;width:38px;text-align:left}
+.fx-who b,.fx-cat b{font-weight:600;min-width:72px;text-align:left}
+.fx-cat{flex-wrap:wrap;row-gap:6px}
+.fx-cat .bar{flex-basis:100%;height:4px;border-radius:2px;background:var(--line-2);overflow:hidden}
+.fx-cat .bar i{display:block;height:100%;background:var(--petrol);border-radius:2px}
+.fx-day{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+.fx-day span{font-size:13px;font-weight:600}.fx-day b{font-size:12.5px;font-weight:600;color:var(--muted)}
+.fx-tx{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:start;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.fx-tx:active{background:var(--row-press)}
+.fx-tx .t{font-size:14.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-tx b{grid-row:span 2;font-size:15px;font-weight:600;white-space:nowrap}.fx-tx b.in{color:var(--in)}.fx-tx b small{font-size:11px;color:var(--faint)}
+.fx-tx .m{font-size:12px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-tx .tag{font-size:10.5px;vertical-align:2px}
+.fx-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 0;color:var(--muted);font-size:13px;text-align:center}
+.fx-empty svg{width:28px;height:28px;color:var(--faint)}.fx-empty b{color:var(--ink);font-size:14.5px}
+.fx-more{margin-top:16px;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;color:var(--petrol);font-weight:500}
 .flt-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .flt-tag{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--line-2);color:var(--ink)}
 .flt-clear{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--petrol);padding:4px 6px}
 .flt-clear svg{width:14px;height:14px}
-.flt-sum{margin-top:12px;padding:16px}
 .flt-grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 .flt-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}
 .flt-grid small,.flt-one small{font-size:12.5px;color:var(--muted)}
@@ -2918,13 +2973,14 @@ function fltPayload(f, offset){
 function fltOpts(){ const h = cacheGet_('getFilterOptions', {}); return (S.fltOpts || (h && h.data) || null); }
 function fltCatName(id){ const o = fltOpts(); const c = o && o.categories.find(x => x.category_id === id);
   return c ? c.name : ((S.cats || []).find(x => x.category_id === id) || {}).name || ''; }
-function fltDateLabel(s){ if (!s) return ''; const d = new Date(s + 'T00:00:00'); return dateFmt().format(d); }
+function fltDateLabel(s){ if (!s) return ''; const d = new Date(s + 'T00:00:00');
+  return dateFmt().format(d) + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
 
 /* ملخّص التصفية الحالية في سطر، يظهر فوق النتائج */
 function fltSummary(f){
   const parts = [];
   const pr = FLT_PRESETS.find(p => p[0] === f.preset);
-  parts.push(pr ? pr[1] : (f.from || f.to) ? `${fltDateLabel(f.from) || '…'} ← ${fltDateLabel(f.to) || '…'}` : 'كل الفترات');
+  parts.push(pr ? pr[1] : (f.from || f.to) ? `${fltDateLabel(f.from) || "…"} – ${fltDateLabel(f.to) || "…"}` : 'كل الفترات');
   if (f.type) parts.push(FLT_TYPES.find(t => t[0] === f.type)[1]);
   if (f.category_ids.length) parts.push(f.category_ids.length === 1 ? fltCatName(f.category_ids[0]) : `${f.category_ids.length} تصنيفات`);
   if (f.q.trim()) parts.push(`«${f.q.trim()}»`);
@@ -2939,39 +2995,183 @@ function fltActiveCount(f){
   return (f.type?1:0) + (f.category_ids.length?1:0) + (f.q.trim()?1:0) + (f.box_id?1:0) + (f.created_by?1:0) + (f.approval?1:0);
 }
 
+/* ============ نتائج التصفية: كشف حساب، لا بطاقات ============
+   الوضع يحدد الرقم الكبير: تصنيف أو «مصروف» ← المصروف · «دخل» ← الدخل · «تحويلات» · «الكل» ← الصافي */
+function fltMode(f){ return f.type === 'IN' ? 'in' : f.type === 'TRF' ? 'trf' : (f.type === 'OUT' || f.category_ids.length) ? 'out' : 'all'; }
+function fltDayStr(d){ return localDate(d); }
+function fltAddDays(s, n){ const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return localDate(d); }
+function fltDays(a, b){ return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5) + 1; }
+const FLT_MONTHS = ['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+/* الفترة المقارَنة: الشهر بالشهر (نفس الأيام)، وغيرها بنفس الطول قبلها مباشرة.
+   النهاية لا تتجاوز اليوم، حتى لا يُقارَن نصف شهر بشهر كامل. */
+function fltPrevRange(f){
+  if (!f.from) return null;
+  const today = todayStr();
+  const end = (!f.to || f.to > today) ? today : f.to;
+  if (end < f.from) return null;
+  const a = new Date(f.from + 'T12:00:00'), e = new Date(end + 'T12:00:00');
+  if (a.getDate() === 1 && a.getMonth() === e.getMonth() && a.getFullYear() === e.getFullYear()){
+    const pm = new Date(a.getFullYear(), a.getMonth() - 1, 1);
+    const last = new Date(a.getFullYear(), a.getMonth(), 0).getDate();
+    const to = localDate(new Date(pm.getFullYear(), pm.getMonth(), Math.min(e.getDate(), last)));
+    const full = end === localDate(new Date(a.getFullYear(), a.getMonth() + 1, 0));
+    return { from: localDate(pm), to, label: full ? `عن ${FLT_MONTHS[pm.getMonth()]}` : `عن نفس الأيام من ${FLT_MONTHS[pm.getMonth()]}` };
+  }
+  const n = fltDays(f.from, end);
+  return { from: fltAddDays(f.from, -n), to: fltAddDays(f.from, -1), label: n === 1 ? 'عن اليوم الذي قبله' : `عن ${n} يوماً قبلها` };
+}
+
+function fltTitle(f){
+  if (f.category_ids.length === 1) return fltCatName(f.category_ids[0]);
+  if (f.category_ids.length > 1) return f.category_ids.map(fltCatName).slice(0, 2).join(' و') + (f.category_ids.length > 2 ? ` و${f.category_ids.length - 2} أخرى` : '');
+  if (f.q.trim()) return `«${f.q.trim()}»`;
+  return { in:'الدخل', out:'المصروف', trf:'التحويلات', all:'كل العمليات' }[fltMode(f)];
+}
+function fltSubline(f){
+  const o = fltOpts(), parts = [];
+  parts.push(f.box_id ? (((o && o.boxes.find(b => b.box_id === f.box_id)) || {}).name || 'صندوق') : 'كل الصناديق');
+  const per = (f.from && f.to) ? (f.from === f.to ? fltDateLabel(f.from) : `${fltDateLabel(f.from)} – ${fltDateLabel(f.to)}`)
+            : f.from ? `من ${fltDateLabel(f.from)}` : f.to ? `حتى ${fltDateLabel(f.to)}` : 'كل الفترات';
+  parts.push(per);
+  if (f.created_by) parts.push(((o && o.users.find(u => u.user_id === f.created_by)) || {}).full_name || 'موظف');
+  if (f.approval) parts.push(FLT_APPROVAL.find(a => a[0] === f.approval)[1]);
+  if (f.q.trim() && f.category_ids.length) parts.push(`«${f.q.trim()}»`);
+  return parts.join(' · ');
+}
+
+/* الرسم: عمود لكل يوم، أو لكل شهر إذا طالت الفترة. لا يتجاوز اليوم. */
+function fltChart(f, r, key){
+  const days = (r.by_day || []);
+  if (!days.length) return '';
+  const today = todayStr();
+  let a = f.from || days[0].date, b = f.to && f.to < today ? f.to : today;
+  if (b < days[days.length-1].date) b = days[days.length-1].date;
+  if (b < a) return '';
+  const val = d => key === 'net' ? (d.in - d.out) : (d[key] || 0);
+  const n = fltDays(a, b);
+  let cols = [];
+  if (n <= 62){
+    const m = {}; days.forEach(d => m[d.date] = val(d));
+    for (let i = 0; i < n; i++){ const s = fltAddDays(a, i); cols.push({ k:s, v:m[s] || 0, lbl:fltDateLabel(s) }); }
+  } else {
+    const m = {}; days.forEach(d => { const k = d.date.slice(0, 7); m[k] = (m[k] || 0) + val(d); });
+    let y = +a.slice(0, 4), mo = +a.slice(5, 7);
+    const endK = b.slice(0, 7);
+    for (let g = 0; g < 120; g++){
+      const k = `${y}-${String(mo).padStart(2, '0')}`;
+      cols.push({ k, v:m[k] || 0, lbl:`${FLT_MONTHS[mo-1]} ${y}` });
+      if (k === endK) break; if (++mo > 12){ mo = 1; y++; }
+    }
+  }
+  if (cols.length < 2) return '';
+  const max = Math.max(...cols.map(c => Math.abs(c.v)));
+  if (!max) return '';
+  const peak = cols.reduce((p, c) => Math.abs(c.v) > Math.abs(p.v) ? c : p, cols[0]);
+  const gap = cols.length > 40 ? 1 : cols.length > 20 ? 3 : 5;
+  const unit = n <= 62 ? 'يوم' : 'شهر';
+  return `<div class="fx-chart"><div class="fx-bars" style="gap:${gap}px">${cols.map(c =>
+      `<i class="${c === peak ? 'pk' : ''}${c.v < 0 ? ' neg' : ''}" style="height:${c.v ? Math.max(4, Math.round(Math.abs(c.v) / max * 100)) : 0}%"></i>`).join('')}</div>
+    <div class="fx-axis"><span>${esc(cols[0].lbl)}</span><span>${b === today && n <= 62 ? 'اليوم' : esc(cols[cols.length-1].lbl)}</span></div>
+    <div class="fx-peak">أعلى ${unit}: <b class="num">${fmt(Math.abs(peak.v))}</b> دج · ${esc(peak.lbl)}</div></div>`;
+}
+
+function fltBoxes(r, key, title){
+  const list = (r.by_box || []).map(x => ({ name:x.name, v: key === 'net' ? (x.in + x.out) : (x[key] || 0) })).filter(x => x.v > 0)
+    .sort((a, b) => b.v - a.v);
+  if (list.length < 2) return '';
+  const total = list.reduce((s, x) => s + x.v, 0);
+  let rows = list;
+  if (list.length > 5){ const rest = list.slice(4); rows = list.slice(0, 4).concat([{ name:`${rest.length} صناديق أخرى`, v: rest.reduce((s, x) => s + x.v, 0), other:true }]); }
+  const shade = i => ['100%','62%','38%','24%','14%'][i] || '14%';
+  const pct = v => Math.round(v / total * 100);
+  return `<div class="fx-sec"><h2>${title} <small>${list.length} صناديق</small></h2>
+    <div class="fx-stack">${rows.map((x, i) => `<i style="flex:${x.v};background:color-mix(in srgb,var(--petrol) ${shade(i)},var(--surface))"></i>`).join('')}</div>
+    ${rows.map((x, i) => `<div class="fx-who"><span class="dot" style="background:color-mix(in srgb,var(--petrol) ${shade(i)},var(--surface))"></span>
+      <span class="n">${esc(x.name)}</span><span class="p num">${pct(x.v)}%</span><b class="num">${fmt(x.v)}</b></div>`).join('')}</div>`;
+}
+
+function fltTx(e, mode, single){
+  const m = entryMeta(e);
+  const g = e.entry_type === 'INCOME' || e.entry_type === 'CUSTOMER_PAYMENT' ? 'in'
+          : e.entry_type === 'EXPENSE' || e.entry_type === 'CUSTOMER_REFUND' ? 'out' : 'mv';
+  const sub = [single ? null : (e.entry_type === 'EXPENSE' ? e.category_name : typeLabel(e)), e.box_name, timeOf(e.created_at)].filter(Boolean);
+  const sign = mode === 'all' ? (g === 'in' ? '+' : g === 'out' ? '−' : '') : '';
+  return `<button class="fx-tx" data-act="entry" data-id="${e.entry_id}">
+    <span class="t">${esc(m.title)}${e.approval === 'PENDING' ? ' <span class="tag amber">معلّق</span>' : ''}${e.approval === 'REJECTED' ? ' <span class="tag red">مرفوض</span>' : ''}</span>
+    <b class="num ${mode === 'all' && g === 'in' ? 'in' : ''}">${sign}${fmt(e.amount)}${e.currency && e.currency !== 'DZD' ? ' <small>' + esc(e.currency) + '</small>' : ''}</b>
+    <span class="m">${sub.map(esc).join(' · ')}</span></button>`;
+}
+
 function viewFiltered(){
-  const F = fltState(), f = F.f, r = F.res;
-  const dzd = r && r.totals && r.totals.DZD || { in:0, out:0, net:0 };
-  const fx = r ? Object.keys(r.totals || {}).filter(c => c !== 'DZD') : [];
+  const F = fltState(), f = F.f, r = F.res, mode = fltMode(f);
+  const head = `<div class="fx-top"><span>نتائج التصفية</span>
+      <button class="fx-x" data-act="flt-clear" aria-label="إلغاء التصفية">${ic('x')}</button></div>
+    <div class="fx-head"><div class="fx-ttl"><h1>${esc(fltTitle(f))}</h1><div class="fx-sub">${esc(fltSubline(f))}</div></div>
+      <button class="fx-edit" data-act="flt-open">${ic('filter')}تعديل</button></div>`;
+  if (!r) return `<div class="frx">${head}<div class="fx-pad"><div class="sk" style="height:64px;width:60%;margin-top:26px;border-radius:10px"></div>
+    <div class="sk" style="height:80px;margin-top:22px;border-radius:10px"></div><div class="sk" style="height:220px;margin-top:22px;border-radius:10px"></div></div></div>`;
+
+  const t = (r.totals && r.totals.DZD) || { in:0, out:0, net:0 };
+  const key = mode === 'all' ? 'net' : mode;
+  const big = mode === 'in' ? t.in : mode === 'out' ? t.out : mode === 'trf' ? r.transfers.total : t.net;
+  const label = { in:'مجموع الدخل', out:'مجموع المصروف', trf:'مجموع التحويلات', all:'الصافي (دخل − مصروف)' }[mode];
+  const cnt = mode === 'trf' ? r.transfers.count : r.count;
+
+  // المقارنة بالفترة السابقة
+  let delta = '';
+  const P = F.prev;
+  if (P && P.key === fltKey(f) && P.res && mode !== 'all'){
+    const pt = (P.res.totals && P.res.totals.DZD) || { in:0, out:0 };
+    const pv = mode === 'in' ? pt.in : mode === 'out' ? pt.out : P.res.transfers.total;
+    if (pv > 0){
+      const d = Math.round((big - pv) / pv * 100);
+      const bad = mode === 'out' ? d > 0 : d < 0;
+      delta = `<div class="fx-delta"><i class="${d === 0 ? '' : bad ? 'bad' : 'good'}">${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${Math.abs(d)}%</i> ${esc(P.label)} <span class="num">(${fmt(pv)})</span></div>`;
+    } else if (big > 0) delta = `<div class="fx-delta">لا شيء ${esc(P.label)}</div>`;
+  }
+
+  // الأرقام الثلاثة
+  const mx = r.max || {};
+  const stats = mode === 'all'
+    ? [['دخل', fmt(t.in), 'in'], ['مصروف', fmt(t.out), 'out'], ['العمليات', r.count]]
+    : [['العمليات', cnt], ['المتوسط', cnt ? fmt(Math.round(big / cnt)) : '0'], ['الأكبر', mx[mode] ? fmt(mx[mode].amount) : '—']];
+
+  // ملاحظات صغيرة
+  const notes = [];
+  if (mode === 'all' && r.transfers.count) notes.push(`${r.transfers.count} تحويل بين الصناديق لا يدخل في الحساب`);
+  if (mode === 'all' && r.other_count) notes.push(`${r.other_count} عملية (رصيد افتتاحي، صرف، تسوية) خارج الحساب`);
+  Object.keys(r.totals || {}).filter(c => c !== 'DZD').forEach(c => { const x = r.totals[c];
+    notes.push(`${esc(c)}: ${[x.in ? 'دخل ' + fmt(x.in) : '', x.out ? 'مصروف ' + fmt(x.out) : ''].filter(Boolean).join(' · ')}`); });
+
+  // التصنيفات (حين لا يكون تصنيف واحد مختاراً)
+  const showCats = r.by_category.length > 1 && (mode === 'out' || mode === 'all');
+  const catTotal = r.by_category.reduce((s, c) => s + c.total, 0);
+  const cats = showCats ? `<div class="fx-sec"><h2>${mode === 'all' ? 'المصروف حسب التصنيف' : 'حسب التصنيف'} <small>${r.by_category.length} تصنيفات</small></h2>
+    ${r.by_category.map(c => `<button class="fx-cat" data-act="flt-only-cat" data-id="${esc(c.category_id)}">
+      <span class="n">${esc(c.name)}</span><span class="p num">${catTotal ? Math.round(c.total / catTotal * 100) : 0}%</span><b class="num">${fmt(c.total)}</b>
+      <span class="bar"><i style="width:${Math.max(2, Math.round(c.total / r.by_category[0].total * 100))}%"></i></span></button>`).join('')}</div>` : '';
+
+  // العمليات مجمّعة باليوم، ومجموع اليوم من الخادم (كامل حتى لو لم تُحمَّل كل عمليات اليوم)
+  const dayTot = {}; (r.by_day || []).forEach(d => dayTot[d.date] = key === 'net' ? d.in - d.out : d[key] || 0);
   const groups = [];
   F.items.forEach(e => { const g = groups[groups.length-1]; if (g && g.d === e.entry_date) g.items.push(e); else groups.push({ d:e.entry_date, items:[e] }); });
-  const maxCat = r && r.by_category.length ? r.by_category[0].total : 0;
-  const showCats = r && r.by_category.length > 1 && f.type !== 'IN' && f.type !== 'TRF';
-  return `<div class="page-head"><h1>نتائج التصفية</h1><button class="link" data-act="flt-open">تعديل</button></div>
-  <div class="page" style="padding-top:8px">
-    <div class="flt-tags">${fltSummary(f).map(t => `<span class="flt-tag">${esc(t)}</span>`).join('')}
-      <button class="flt-clear" data-act="flt-clear">${ic('x')}إلغاء التصفية</button></div>
-    ${!r ? `<div class="sk" style="height:118px;border-radius:14px;margin-top:12px"></div><div class="sk" style="height:260px;border-radius:14px;margin-top:12px"></div>` : `
-    <div class="card flt-sum">
-      ${f.type === 'TRF' ? `<div class="flt-one"><small>مجموع التحويلات</small><b class="num">${fmt(r.transfers.total)}</b><span>دج</span></div>` : `
-      <div class="flt-grid">
-        ${f.type !== 'OUT' ? `<div><small>دخل</small><b class="num amt in">${fmt(dzd.in)}</b></div>` : ''}
-        ${f.type !== 'IN' ? `<div><small>مصروف</small><b class="num amt out">${fmt(dzd.out)}</b></div>` : ''}
-        ${!f.type ? `<div><small>الصافي</small><b class="num">${dzd.net < 0 ? '−' : ''}${fmt(Math.abs(dzd.net))}</b></div>` : ''}
-      </div>`}
-      <div class="flt-meta"><span>${r.count} عملية</span><span>بالدينار</span>
-        ${fx.map(c => `<span>${esc(c)}: ${r.totals[c].in ? '+' + fmt(r.totals[c].in) + ' ' : ''}${r.totals[c].out ? '−' + fmt(r.totals[c].out) : ''}</span>`).join('')}</div>
-      ${!f.type && r.other_count ? `<div class="flt-note">${r.other_count} عملية ليست دخلاً ولا مصروفاً (رصيد افتتاحي، شراء دولار، تسوية) تظهر في القائمة ولا تدخل المجموع.</div>` : ''}
-      ${!f.type && r.transfers.count ? `<div class="flt-note">التحويلات بين الصناديق (${r.transfers.count}) لا تُحسب دخلاً ولا مصروفاً.</div>` : ''}
-    </div>
-    ${showCats ? `<div class="sec-h" style="margin-top:18px"><h2>المصروف حسب التصنيف</h2></div>
-      <div class="card flt-cats">${r.by_category.map(c => `<button class="flt-cat" data-act="flt-only-cat" data-id="${esc(c.category_id)}">
-        <span class="flt-cat-h"><span>${esc(c.name)}</span><b class="num">${fmt(c.total)}</b></span>
-        <span class="flt-bar"><i style="width:${maxCat ? Math.max(3, Math.round(c.total / maxCat * 100)) : 0}%"></i></span>
-        <small>${c.count} عملية · ${dzd.out ? Math.round(c.total / dzd.out * 100) : 0}%</small></button>`).join('')}</div>` : ''}
-    ${!groups.length ? `<div class="card empty" style="margin-top:16px">${ic('list')}<b>لا توجد عمليات بهذه التصفية</b>جرّب فترة أوسع أو تصفية أخرى.</div>`
-      : groups.map(g => `<div class="date-h">${dayLabel(g.d)}</div><div class="list">${g.items.map(e => entryRow(e, true)).join('')}</div>`).join('')}
-    ${F.items.length < r.count ? `<button class="btn btn-ghost btn-block" style="margin-top:14px" data-act="flt-more">عرض ${Math.min(100, r.count - F.items.length)} أخرى من ${r.count - F.items.length}</button>` : ''}`}
+  const single = f.category_ids.length === 1;
+  const list = !groups.length
+    ? `<div class="fx-empty">${ic('list')}<b>لا توجد عمليات بهذه التصفية</b><span>جرّب فترة أوسع أو تصفية أخرى.</span></div>`
+    : groups.map(g => `<div class="fx-day"><span>${dayLabel(g.d)}</span>${g.d in dayTot ? `<b class="num">${dayTot[g.d] < 0 ? '−' : ''}${fmt(Math.abs(dayTot[g.d]))}</b>` : ''}</div>
+        ${g.items.map(e => fltTx(e, mode, single)).join('')}`).join('');
+
+  return `<div class="frx">${head}
+    <div class="fx-fig"><div class="lbl">${label}</div>
+      <div class="big"><b class="num">${big < 0 ? '−' : ''}${fmt(Math.abs(big))}</b><span>دج</span></div>${delta}</div>
+    ${mode === 'all' ? '' : fltChart(f, r, key)}
+    <div class="fx-stats">${stats.map(s => `<div><small>${s[0]}</small><b class="num ${s[2] || ''}">${s[1]}</b></div>`).join('')}</div>
+    ${notes.length ? `<div class="fx-notes">${notes.map(n => `<span>${n}</span>`).join('')}</div>` : ''}
+    ${cats}
+    ${fltBoxes(r, key === 'net' ? 'out' : key, mode === 'all' ? 'المصروف حسب الصندوق' : 'حسب الصندوق')}
+    <div class="fx-sec"><h2>العمليات <small>${r.count}</small></h2>${list}</div>
+    ${F.items.length < r.count ? `<button class="fx-more" data-act="flt-more">عرض ${Math.min(100, r.count - F.items.length)} أخرى من ${r.count - F.items.length}</button>` : ''}
   </div>`;
 }
 
@@ -2991,10 +3191,26 @@ async function runFilter(more){
     if (more){ F.items = F.items.concat(r.items); }
     else { F.res = r; F.items = r.items.slice(); F.count = r.count; }
     if (S.view === 'history') rerender();
+    if (!more) fltLoadPrev(key);
   } catch(x){
     toast(x.message, true);
     if (!F.res){ F.on = false; if (S.view === 'history') rerender(); }
   }
+}
+
+async function fltLoadPrev(key){
+  const F = fltState(), pr = fltPrevRange(F.f);
+  if (!pr || fltMode(F.f) === 'all'){ F.prev = null; return; }
+  const f2 = Object.assign({}, F.f, { from: pr.from, to: pr.to });
+  const payload = Object.assign(fltPayload(f2, 0), { limit: 1 });
+  const hit = cacheGet_('searchEntries', payload);
+  if (hit){ F.prev = { key, res: hit.data, label: pr.label }; if (S.view === 'history') rerender(); }
+  try {
+    const r = await api('searchEntries', payload, true);
+    if (fltKey(F.f) !== key || !F.on) return;
+    F.prev = { key, res: r, label: pr.label };
+    if (S.view === 'history') rerender();
+  } catch(x){}
 }
 
 function openFilter(){
@@ -3070,7 +3286,7 @@ function viewHistory(){
   return `<div class="page-head"><h1>السجل</h1>${box?`<button class="link" data-act="switch-box">${esc(box.name)}</button>`:''}</div>
   <div class="page" style="padding-top:8px">
     <div class="hist-bar"><div class="chips" role="group" aria-label="تصفية">${HIST_FILTERS.map(f=>`<button class="chip" data-act="hfilter" data-f="${f[0]}" aria-pressed="${S.hist.filter===f[0]}">${f[1]}</button>`).join('')}</div>
-      ${staff() ? `<button class="chip chip-flt" data-act="flt-open" aria-label="تصفية">${ic('filter')}</button>` : ''}</div>
+      ${staff() && !S.demo ? `<button class="chip chip-flt" data-act="flt-open" aria-label="تصفية">${ic('filter')}</button>` : ''}</div>
     ${!S.hist.loaded ? `<div class="sk" style="height:300px;margin-top:16px;border-radius:14px"></div>`
       : !groups.length ? `<div class="card empty" style="margin-top:16px">${ic('list')}<b>لا توجد عمليات هنا</b>جرّب تصفية أخرى.</div>`
       : groups.map(g=>`<div class="date-h">${dayLabel(g.d)}</div><div class="list">${g.items.map(entryRow).join('')}</div>`).join('')}
