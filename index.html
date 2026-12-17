@@ -1,4 +1,4 @@
-<!-- <!doctype html> -->
+<!doctype html>
 <html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
@@ -457,6 +457,24 @@ textarea.input{height:84px;padding:12px 14px;resize:none;line-height:1.5}
 .fx-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 0;color:var(--muted);font-size:13px;text-align:center}
 .fx-empty svg{width:28px;height:28px;color:var(--faint)}.fx-empty b{color:var(--ink);font-size:14.5px}
 .fx-more{margin-top:16px;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;color:var(--petrol);font-weight:500}
+/* مكتب الصين */
+.ofc-card{text-align:start;font:inherit;color:inherit}
+.ofc-src{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--petrol-tint);color:var(--petrol);font-size:13.5px;margin-bottom:16px}
+.ofc-src svg{width:18px;height:18px}.ofc-src span{flex:1}.ofc-src b.num{font-weight:700}
+.ofc-fig small{font-size:13px;color:var(--muted)}
+.ofc-fig .big{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.ofc-fig .big b{font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1.15}.ofc-fig .big span{font-size:16px;color:var(--faint)}
+.ofc-sec{margin-top:24px}
+.ofc-sec h2{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.ofc-sec h2 small{font-size:12px;color:var(--faint);font-weight:400}.ofc-sec h2 b{font-size:13px;color:var(--amber-ink,#9A6700)}
+.ofc-pend{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border-bottom:1px solid var(--line-2);font-size:14px;text-align:start}
+.ofc-pend .n{flex:1}.ofc-pend b{font-weight:600}
+.ofc-pend .go{font-size:12.5px;color:var(--petrol);font-weight:600;padding:5px 10px;border-radius:8px;background:var(--petrol-tint)}
+.ofc-day{margin-top:16px;padding-bottom:6px;border-bottom:1px solid var(--ink);font-size:13px;font-weight:600}
+.ofc-tx{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:start;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.ofc-tx .t{font-size:14.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ofc-tx b{grid-row:span 2;font-size:15px;font-weight:600;white-space:nowrap}.ofc-tx b.in{color:var(--in)}
+.ofc-tx .m{font-size:12px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flt-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .flt-tag{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--line-2);color:var(--ink)}
 .flt-clear{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--petrol);padding:4px 6px}
@@ -1427,7 +1445,7 @@ const CACHEABLE = ['getMe', 'getOverview', 'listCustomers', 'listOrders', 'listE
   'listCategories', 'listTransferTargets', 'catalogList', 'listSuppliers', 'listBrokers',
   'adminListUsers', 'getGlobalView', 'getOrder', 'listSupplierOrders', 'getSupplierOrder',
   'catalogHistory', 'customerHistory', 'webGetSettings', 'getGlobalViewers', 'getNoteHistory',
-  'searchEntries', 'getFilterOptions'];
+  'searchEntries', 'getFilterOptions', 'getChinaOffice'];
 
 const isOnline = () => navigator.onLine !== false;
 
@@ -1494,7 +1512,7 @@ function hydrateFromCache(){
 
   warm(S.cust, take('listCustomers'), d => { S.cust.items = d; });
   warm(S.trf,  take('listTransfers'), d => { S.trf.items = d.items || []; });
-  warm(S.sup,  take('listSuppliers'), d => { S.sup.items = d; S.sup.brokers = take('listBrokers') || []; });
+  warm(S.sup,  take('listSuppliers'), d => { S.sup.items = d; S.sup.brokers = take('listBrokers') || []; S.sup.office = take('getChinaOffice'); });
   warm(S.cat,  take('catalogList'),   d => { S.cat.items = d.items || []; S.cat.counts = d.counts || {}; });
   warm(S.adm,  take('adminListUsers'), d => { S.adm.users = d.users || []; S.adm.boxes = d.boxes || []; });
 
@@ -1822,7 +1840,7 @@ function bgRun(action, payload, opts){
       if (opts.after) { try { opts.after(r); } catch(e){} }
       if (opts.refresh !== false) refresh(true);
     })
-    .catch(x => toast(x.message, true));
+    .catch(x => { toast(x.message, true); if (opts.fail) { try { opts.fail(x); } catch(e){} } });
 }
 
 /* ===== الموديلات المعتمدة =====
@@ -2324,6 +2342,7 @@ const SECTIONS = {
   sup: { staff:true, run: async () => {
     S.sup.items = await apiBg('listSuppliers', {});
     try { S.sup.brokers = await apiBg('listBrokers', {}); } catch(e){}
+    try { S.sup.office = await apiBg('getChinaOffice', {}); } catch(e){}
     try {                                  // كل الطلبيات في طلب واحد لا طلب لكل مورد
       const r = await apiBg('listSupplierOrders', {});
       S.sup.orders = r.items; cachePut_('listSupplierOrders', {}, r);
@@ -4925,7 +4944,8 @@ const usd = v => `<span class="num">${fmt(v)}</span> $`;
 function viewSuppliers(){
   const list = S.sup.items;
   const owed = list.reduce((s, x) => s + (x.remaining_usd || 0), 0);
-  const brokersUsd = (S.sup.brokers || []).reduce((s, b) => s + (b.usd_balance || 0), 0);
+  const brokersUsd = (S.sup.brokers || []).reduce((s, b) => s + Math.max(0, b.usd_balance || 0), 0);
+  const officeUsd = officeBal();
 
   return `<div class="page-head"><h1>الموردون</h1>
       <button class="icon-btn" data-act="refresh" aria-label="تحديث">${ic('refresh')}</button></div>
@@ -4933,13 +4953,13 @@ function viewSuppliers(){
     ${!S.sup.loaded ? '<div class="sk" style="height:240px;border-radius:14px"></div>' : `
       <div class="today">
         <div class="card"><small>${ic('out')}علينا للموردين</small><span class="amt out">${animNum('sup-owed', owed)} $</span></div>
-        <div class="card"><small>${ic('swap')}رصيد الوسطاء</small><span class="amt move">${animNum('sup-brk', brokersUsd)} $</span></div>
+        <button class="card ofc-card" data-act="office"><small>${ic('box')}مكتب الصين</small><span class="amt ${officeUsd < 0 ? 'out' : 'in'}">${animNum('sup-ofc', officeUsd)} $</span></button>
       </div>
 
       <button class="row card" style="margin-top:12px" data-act="brokers">
         <span class="row-ic tr">${ic('swap')}</span>
         <span class="row-main"><span class="row-title">الوسطاء وشراء الدولار</span>
-          <span class="row-sub">${(S.sup.brokers||[]).length} وسيط</span></span>${ic('chev')}</button>
+          <span class="row-sub"><span>${(S.sup.brokers||[]).length} وسيط</span>${brokersUsd > 0 ? `<span class="tag amber">${fmt(brokersUsd)} $ لم تُسلَّم</span>` : ''}</span></span>${ic('chev')}</button>
 
       <div class="sec">
         <div class="sec-h"><h2>${list.length} مورد</h2>
@@ -4965,8 +4985,10 @@ function supplierRow(s){
 async function loadSuppliers(){
   S.sup.stale = false;
   try {
-    const [items, brokers] = await Promise.all([api('listSuppliers', {}), api('listBrokers', {})]);
-    S.sup.items = items; S.sup.brokers = brokers; S.sup.loaded = true;
+    const [items, brokers, office] = await Promise.all([api('listSuppliers', {}), api('listBrokers', {}),
+      api('getChinaOffice', {}).catch(() => S.sup.office || null)]);
+    S.sup.items = items; S.sup.brokers = brokers; S.sup.office = office; S.sup.loaded = true;
+    refreshOfficeSheet();
     if (S.view === 'suppliers') rerender();
   } catch(x){ S.sup.loaded = true; toast(x.message, true); }
 }
@@ -5082,9 +5104,7 @@ function openNewSO(supplierId){
         <span class="hint" style="margin:0">يوم</span></div></div>
     <div class="field"><label class="field-l" for="soDep">العربون المدفوع الآن <small>(اختياري)</small></label>
       <input class="input num money" id="soDep" inputmode="decimal" placeholder="المبلغ بالدولار"></div>
-    <div class="field" id="soBrokerWrap"><span class="field-l">من أي وسيط؟</span>
-      <div class="chips">${brokers.map((b,i) => `<button type="button" class="chip" data-sbroker="${b.broker_id}"
-        aria-pressed="${i===0}">${esc(b.name)} · ${fmt(b.usd_balance)} $</button>`).join('')}</div></div>
+    <div class="hint" style="margin-top:-6px">${ic('box')} العربون يُدفع من رصيد مكتب الصين: <b class="num">${fmt(officeBal())} $</b></div>
   </div>
   <div class="sheet-foot"><button class="btn btn-primary btn-block" data-act="so-save" data-id="${supplierId}">إضافة الطلبية</button></div>`,
   { full:true, onMount: sh => {
@@ -5103,9 +5123,7 @@ function openPaySupplier(soId){
   openSheet(`${sheetHead('دفع للمورد')}<div class="sheet-body">
       <div class="hint" style="margin:0 0 14px">${esc(o.supplier_name)} — ${esc(o.label)}
         <b style="color:var(--ink)"> الباقي ${fmt(o.remaining_usd)} $</b></div>
-      <div class="field"><span class="field-l">من أي وسيط؟</span>
-        <div class="chips">${brokers.map((b,i) => `<button type="button" class="chip" data-pbroker="${b.broker_id}"
-          aria-pressed="${i===0}">${esc(b.name)} · ${fmt(b.usd_balance)} $</button>`).join('')}</div></div>
+      <div class="ofc-src">${ic('box')}<span>من رصيد <b>مكتب الصين</b></span><b class="num">${fmt(officeBal())} $</b></div>
       <span class="field-l">المبلغ بالدولار</span>${amountBlock()}
       <div class="hint warn" id="spWarn"></div>
       <div class="field" style="margin-top:16px"><label class="field-l" for="spDesc">ملاحظة <small>(اختياري)</small></label>
@@ -5123,9 +5141,8 @@ function openPaySupplier(soId){
         const btn = $('#spBtn');
         btn.disabled = !(v > 0);
         btn.textContent = v > 0 ? `دفع ${fmt(v)} $` : 'أكمل البيانات';
-        const br = brokers.find(b => b.broker_id === sh.dataset.broker) || {};
         $('#spWarn').textContent = v > o.remaining_usd ? `أكبر من الباقي للمورد (${fmt(o.remaining_usd)} $)`
-          : (v > (br.usd_balance || 0) ? `رصيد ${br.name || 'الوسيط'} سيصبح بالسالب` : '');
+          : (v > officeBal() ? `رصيد مكتب الصين (${fmt(officeBal())} $) لا يكفي، سيصبح بالسالب` : '');
       });
       $('#spBtn').addEventListener('click', () => {
         const key = 'sopay:' + soId + ':' + kp.value;
@@ -5134,9 +5151,10 @@ function openPaySupplier(soId){
           S.so.paid_usd += amount; S.so.remaining_usd -= amount;
           S.so.is_paid = S.so.remaining_usd <= 0;
         }
-        bgRun('paySupplier', { so_id: soId, broker_id: sh.dataset.broker, usd_amount: amount,
+        if (S.sup.office) S.sup.office.office.usd_balance -= amount;
+        bgRun('paySupplier', { so_id: soId, usd_amount: amount,
           description: $('#spDesc').value.trim(), client_ref: refFor(key) },
-          { okMsg:'تم تسجيل الدفعة', after: () => { clearRef(key); loadSuppliers(); openSO(soId); } });
+          { okMsg:'تم تسجيل الدفعة', after: () => { clearRef(key); loadSuppliers(); openSO(soId); }, fail: () => loadSuppliers() });
       });
     } });
 }
@@ -5162,16 +5180,96 @@ function openSOStage(soId){
       <span class="radio"></span><span class="row-main"><b>${esc(stages[k])}</b></span></button>`).join('')}</div>`);
 }
 
+/* ---------- مكتب الصين ---------- */
+function officeBal(){ return (S.sup.office && S.sup.office.office && S.sup.office.office.usd_balance) || 0; }
+
+function officeSheetHtml(){
+  const o = S.sup.office;
+  if (!o) return `<div class="sk" style="height:120px;border-radius:14px"></div><div class="sk" style="height:220px;border-radius:14px;margin-top:14px"></div>`;
+  const groups = [];
+  (o.history || []).forEach(h => { const g = groups[groups.length-1]; if (g && g.d === h.entry_date) g.items.push(h); else groups.push({ d:h.entry_date, items:[h] }); });
+  return `<div class="ofc-fig"><small>رصيد مكتب الصين</small>
+      <div class="big"><b class="num">${o.office.usd_balance < 0 ? '−' : ''}${fmt(Math.abs(o.office.usd_balance))}</b><span>$</span></div></div>
+    ${o.pending.length ? `<div class="ofc-sec"><h2>لم يُسلَّم بعد <b class="num">${fmt(o.pending_usd)} $</b></h2>
+      ${o.pending.map(p => `<button class="ofc-pend" data-act="dlv" data-id="${p.broker_id}">
+        <span class="n">${esc(p.name)}</span><b class="num">${fmt(p.usd)} $</b><span class="go">تسليم</span></button>`).join('')}</div>` : ''}
+    <div class="ofc-sec"><h2>الحركة ${o.count ? `<small>${o.count}</small>` : ''}</h2>
+      ${!groups.length ? `<div class="hint" style="padding:18px 0">لا حركة بعد. حين يسلّم وسيط الدولار للمكتب يظهر هنا.</div>`
+        : groups.map(g => `<div class="ofc-day">${dayLabel(g.d)}</div>${g.items.map(h => `<${h.so_id ? `button data-act="so" data-id="${h.so_id}"` : 'div'} class="ofc-tx">
+          <span class="t">${esc(h.title)}</span>
+          <b class="num ${h.direction === 'IN' ? 'in' : ''}">${h.direction === 'IN' ? '+' : '−'}${fmt(h.usd_amount)} $</b>
+          <span class="m">${esc([h.sub, h.description, h.by].filter(Boolean).join(' · '))}</span></${h.so_id ? 'button' : 'div'}>`).join('')}`).join('')}</div>`;
+}
+function openOffice(){
+  openSheet(`${sheetHead('مكتب الصين')}<div class="sheet-body" id="ofcBody">${officeSheetHtml()}</div>
+    <div class="sheet-foot"><button class="btn btn-primary btn-block" data-act="dlv" data-id="">${ic('in')}استلام دولار من وسيط</button></div>`,
+    { full:true });
+  api('getChinaOffice', {}).then(r => { S.sup.office = r; refreshOfficeSheet(); }).catch(() => {});
+}
+function refreshOfficeSheet(){ const b = $('#ofcBody'); if (b) b.innerHTML = officeSheetHtml(); }
+
+function openDeliver(brokerId){
+  const list = (S.sup.brokers || []).filter(b => b.usd_balance > 0);
+  if (!list.length) return toast('لا يوجد دولار عند الوسطاء لم يُسلَّم. اشترِ دولاراً أولاً', true);
+  const st = { broker: (list.find(b => b.broker_id === brokerId) || list[0]).broker_id };
+  const cur = () => list.find(b => b.broker_id === st.broker) || {};
+  openSheet(`${sheetHead('تسليم لمكتب الصين')}<div class="sheet-body">
+    <p class="lead" style="margin:0 0 14px">الوسيط سلّم الدولار لمكتبنا في الصين، فينتقل من رصيده إلى رصيد المكتب.</p>
+    <div class="field"><span class="field-l">من أي وسيط؟</span>
+      <div class="chips wrap">${list.map(b => `<button type="button" class="chip" data-dbroker="${b.broker_id}"
+        aria-pressed="${b.broker_id === st.broker}">${esc(b.name)} · ${fmt(b.usd_balance)} $</button>`).join('')}</div></div>
+    <div class="field"><label class="field-l" for="dlvUsd">المبلغ المسلَّم بالدولار</label>
+      <input class="input num money" id="dlvUsd" inputmode="decimal" value="${fmt(cur().usd_balance)}">
+      <div class="hint" id="dlvHint"></div></div>
+    <div class="field"><label class="field-l" for="dlvDate">تاريخ التسليم</label>
+      <div class="date-row"><span>${ic('clock')}</span><input type="date" id="dlvDate" value="${todayStr()}" max="${todayStr()}" style="flex:1"></div></div>
+    <div class="field"><label class="field-l" for="dlvDesc">ملاحظة <small>(اختياري)</small></label>
+      <input class="input" id="dlvDesc" placeholder="مثلاً: سُلّم نقداً في غوانغجو"></div>
+  </div>
+  <div class="sheet-foot"><button class="btn btn-primary btn-block" data-act="dlv-save" id="dlvBtn">تسليم</button></div>`,
+  { full:true, onMount: sh => {
+    const paint = () => {
+      const v = Number(rawNum($('#dlvUsd'))) || 0, max = cur().usd_balance || 0;
+      const over = v > max + 0.001;
+      $('#dlvHint').textContent = over ? `عند ${cur().name} ${fmt(max)} $ فقط` : (v && v < max ? `يبقى عنده ${fmt(max - v)} $ لم تُسلَّم` : '');
+      $('#dlvHint').className = 'hint' + (over ? ' warn' : '');
+      const btn = $('#dlvBtn'); btn.disabled = !(v > 0) || over;
+      btn.textContent = v > 0 && !over ? `تسليم ${fmt(v)} $ للمكتب` : 'أكمل البيانات';
+      sh.dataset.broker = st.broker;
+    };
+    sh.addEventListener('click', e => {
+      const b = e.target.closest('[data-dbroker]'); if (!b) return;
+      st.broker = b.dataset.dbroker;
+      sh.querySelectorAll('[data-dbroker]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('#dlvUsd').value = fmt(cur().usd_balance); paint();
+    });
+    sh.addEventListener('input', paint);
+    paint();
+  }});
+}
+function saveDeliver(el){
+  const sh = el.closest('.sheet');
+  const usdAmt = Number(rawNum($('#dlvUsd'))) || 0, bid = sh.dataset.broker;
+  const key = 'dlv:' + bid + ':' + usdAmt + ':' + $('#dlvDate').value;
+  // نحدّث الأرقام محلياً قبل رد الخادم
+  const b = (S.sup.brokers || []).find(x => x.broker_id === bid); if (b) b.usd_balance -= usdAmt;
+  if (S.sup.office) S.sup.office.office.usd_balance += usdAmt;
+  bgRun('deliverUsd', { broker_id: bid, usd_amount: usdAmt, entry_date: $('#dlvDate').value,
+      description: $('#dlvDesc').value.trim(), client_ref: refFor(key) },
+    { okMsg: `دخل ${fmt(usdAmt)} $ رصيد مكتب الصين`, after: () => { clearRef(key); loadSuppliers(); }, fail: () => loadSuppliers() });
+}
+
 /* ---------- الوسطاء وشراء الدولار ---------- */
 function openBrokers(){
   const list = S.sup.brokers || [];
   openSheet(`${sheetHead('الوسطاء')}<div class="sheet-body">
-    ${list.length ? `<div class="list">${list.map(b => `<div class="row">
+    <p class="lead" style="margin:0 0 12px">الدولار الذي اشتريناه ولم يسلّمه الوسيط لمكتب الصين بعد.</p>
+    ${list.length ? `<div class="list">${list.map(b => `<${b.usd_balance > 0 ? `button data-act="dlv" data-id="${b.broker_id}"` : 'div'} class="row">
         <span class="row-ic tr">${ic('swap')}</span>
         <span class="row-main"><span class="row-title">${esc(b.name)}</span>
           ${b.phone?`<span class="row-sub"><span class="num">${esc(normPhone(b.phone))}</span></span>`:''}</span>
-        <span class="row-end"><span class="amt ${b.usd_balance < 0 ? 'out' : 'in'}">${fmt(b.usd_balance)} $</span>
-          <span class="row-bal">رصيد الدولار</span></span></div>`).join('')}</div>`
+        <span class="row-end"><span class="amt ${b.usd_balance < 0 ? 'out' : b.usd_balance > 0 ? 'move' : ''}">${fmt(b.usd_balance)} $</span>
+          <span class="row-bal">${b.usd_balance > 0 ? 'لم تُسلَّم · اضغط للتسليم' : 'سُلّم كل شيء'}</span></span></${b.usd_balance > 0 ? 'button' : 'div'}>`).join('')}</div>`
       : `<div class="card empty">${ic('swap')}<b>لا يوجد وسيط بعد</b></div>`}
     <button class="btn btn-soft btn-block" style="margin-top:14px" data-act="fx-buy">${ic('in')}شراء دولار</button>
     <button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="brk-new">+ وسيط جديد</button>
@@ -5190,7 +5288,7 @@ function openNewBroker(){
 function openBuyUsd(){
   const brokers = S.sup.brokers || [];
   const boxes = (S.ov.boxes || []).filter(b => b.type !== 'SYSTEM');
-  const st = { broker: (brokers[0]||{}).broker_id || '', multi: false, picked: {} };
+  const st = { broker: (brokers[0]||{}).broker_id || '', multi: false, picked: {}, deliver: false };
   st.picked[S.boxId || (boxes[0]||{}).box_id || ''] = '';
 
   openSheet(`${sheetHead('شراء دولار')}<div class="sheet-body">
@@ -5205,6 +5303,12 @@ function openBuyUsd(){
 
     <div class="card" style="padding:14px;margin-bottom:16px"><div class="mc-head"><span>المطلوب بالدينار</span>
       <b class="num" id="fxDzd">0</b></div></div>
+
+    <div class="field"><span class="field-l">هل سلّم الوسيط الدولار لمكتب الصين؟</span>
+      <div class="seg" id="fxWhen">
+        <button type="button" data-fxwhen="later" aria-pressed="true">ليس بعد</button>
+        <button type="button" data-fxwhen="now" aria-pressed="false">نعم، سُلّم الآن</button>
+      </div></div>
 
     <div class="field"><span class="field-l">من أي صندوق؟</span>
       <div class="seg" id="fxMode">
@@ -5260,6 +5364,7 @@ function openBuyUsd(){
       btn.disabled = !ok;
       btn.textContent = ok ? `شراء ${fmt(Number(rawNum($('#fxUsd'))))} $ بـ ${fmt(t)} دج` : 'أكمل البيانات';
       sh.dataset.broker = st.broker;
+      sh.dataset.deliver = st.deliver ? '1' : '';
       sh.dataset.sources = JSON.stringify(Object.keys(st.picked).map(k => ({
         box_id: k, amount: st.multi ? Number(String(st.picked[k]).replace(/[^\d]/g,'')) || 0 : t
       })));
@@ -5277,6 +5382,10 @@ function openBuyUsd(){
       const br = e.target.closest('[data-fbroker]');
       if (br){ st.broker = br.dataset.fbroker;
         sh.querySelectorAll('[data-fbroker]').forEach(x => x.setAttribute('aria-pressed', x===br)); paint(); }
+
+      const wh = e.target.closest('[data-fxwhen]');
+      if (wh){ st.deliver = wh.dataset.fxwhen === 'now';
+        sh.querySelectorAll('[data-fxwhen]').forEach(x => x.setAttribute('aria-pressed', x===wh)); paint(); }
 
       const md = e.target.closest('[data-fxmode]');
       if (md){
@@ -5649,8 +5758,9 @@ function viewGlobal(){
         <small style="color:var(--faint)">${g.in_transit_count} تحويل</small></div>
       <div class="card"><small>${ic('clock')}على الزبائن</small><span class="amt out">${fmt(g.customers_due)}</span></div>
     </div>
-    ${g.brokers_usd ? `<div class="card" style="margin-top:10px;padding:14px">
-      <div class="mc-head"><span>${ic('swap')} رصيد الدولار عند الوسطاء</span><b class="num">${fmt(g.brokers_usd)} $</b></div></div>` : ''}
+    ${g.office_usd || g.brokers_usd ? `<div class="card" style="margin-top:10px;padding:4px 14px">
+      ${g.office_usd ? `<div class="mc-head" style="padding:10px 0"><span>${ic('box')} مكتب الصين</span><b class="num">${fmt(g.office_usd)} $</b></div>` : ''}
+      ${g.brokers_usd ? `<div class="mc-head" style="padding:10px 0;${g.office_usd ? 'border-top:1px solid var(--line-2)' : ''}"><span>${ic('swap')} عند الوسطاء (لم يُسلَّم)</span><b class="num">${fmt(g.brokers_usd)} $</b></div>` : ''}</div>` : ''}
 
     <div class="sec">
       <div class="sec-h"><h2>${g.boxes_count} صندوق</h2></div>
@@ -6624,7 +6734,7 @@ document.addEventListener('click', async e => {
       const payload = { supplier_id:id, label:$('#soLabel').value.trim(),
         total_usd:Number(rawNum($('#soTotal')) || 0), due_date:$('#soDue').value || '',
         alert_days:Number($('#soAlert').value || 7),
-        deposit_usd: rawNum($('#soDep')) ? Number(rawNum($('#soDep'))) : '', broker_id: sh.dataset.broker };
+        deposit_usd: rawNum($('#soDep')) ? Number(rawNum($('#soDep'))) : '' };
       bgRun('createSupplierOrder', payload, { okMsg:'تمت إضافة الطلبية',
         after: o => { loadSuppliers(); if (o && o.so_id) openSO(o.so_id); } });
       break; }
@@ -6639,6 +6749,9 @@ document.addEventListener('click', async e => {
       bgRun('updateSupplierOrder', { so_id:id, stage:el.dataset.stage }, { after: () => openSO(id) });
       break; }
     case 'brokers': openBrokers(); break;
+    case 'office': openOffice(); break;
+    case 'dlv': openDeliver(id); break;
+    case 'dlv-save': saveDeliver(el); break;
     case 'brk-new': openNewBroker(); break;
     case 'brk-save': {
       bgRun('createBroker', { name:$('#brName').value.trim(), phone:$('#brPhone').value.trim() },
@@ -6648,9 +6761,9 @@ document.addEventListener('click', async e => {
     case 'fx-buy': openBuyUsd(); break;
     case 'fx-save': {
       const sh2 = el.closest('.sheet');
-      bgRun('buyUsd', { broker_id:sh2.dataset.broker, sources: JSON.parse(sh2.dataset.sources || '[]'),
+      bgRun('buyUsd', { broker_id:sh2.dataset.broker, sources: JSON.parse(sh2.dataset.sources || '[]'), deliver_now: sh2.dataset.deliver === '1',
         usd_amount:Number(rawNum($('#fxUsd')) || 0), rate:Number($('#fxRate').value || 0) },
-        { okMsg:'تم شراء الدولار', after: r => { (r && r.warnings || []).forEach(w => toast(w, true)); loadSuppliers(); } });
+        { okMsg: sh2.dataset.deliver === '1' ? 'تم الشراء ودخل رصيد مكتب الصين' : 'تم شراء الدولار', after: r => { (r && r.warnings || []).forEach(w => toast(w, true)); loadSuppliers(); } });
       break; }
     case 'link-so': openLinkSO(id); break;
     case 'ls-set': {
