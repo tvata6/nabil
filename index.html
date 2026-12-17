@@ -5743,7 +5743,7 @@ function viewGlobal(){
   if (!g) return `<div class="page-head"><h1>الصندوق العام</h1></div>
     <div class="page"><div class="sk" style="height:280px;border-radius:14px"></div></div>`;
 
-  const cur = Object.keys(g.totals).filter(c => c !== 'DZD');
+  const cur = Object.keys(g.totals).filter(c => c !== 'DZD' && Math.abs(g.totals[c]) >= 0.01);   // عملة رصيدها صفر لا تُعرض
   return `<div class="page-head"><h1>الصندوق العام</h1>
       <button class="icon-btn" data-act="glob-refresh" aria-label="تحديث">${ic('refresh')}</button></div>
   <div class="page" style="padding-top:8px">
@@ -5769,7 +5769,7 @@ function viewGlobal(){
         <span class="row-main"><span class="row-title">${esc(b.name)}</span>
           <span class="row-sub">${[b.keeper_name, b.location].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</span></span>
         <span class="row-end"><span class="amt ${b.dzd < 0 ? 'out' : ''}">${b.dzd < 0 ? '−' : ''}${fmt(Math.abs(b.dzd))}</span>
-          ${Object.keys(b.balances).filter(c => c !== 'DZD').map(c => `<span class="row-bal">${fmt(b.balances[c])} ${c}</span>`).join('')}</span>
+          ${Object.keys(b.balances).filter(c => c !== 'DZD' && Math.abs(b.balances[c]) >= 0.01).map(c => `<span class="row-bal">${fmt(b.balances[c])} ${c}</span>`).join('')}</span>
       </div>`).join('')}</div>
     </div>
     <p class="hint" style="text-align:center">آخر تحديث ${String(g.at || '').slice(11,16)}</p>
