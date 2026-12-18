@@ -492,9 +492,9 @@ textarea.input{height:84px;padding:12px 14px;resize:none;line-height:1.5}
 .ap-sum{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--sc-low,var(--paper));margin-bottom:10px}
 .ap-sum div{flex:1;min-width:0}.ap-sum b{display:block;font-size:22px;font-weight:500}.ap-sum b small{font-size:14px;color:var(--muted);font-weight:400}
 .ap-sum div>small{font-size:13px;color:var(--muted)}
-.ap-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line-2)}
-.ap-row:last-child{border-bottom:0}
-.ap-row .row-main .rc-chip{margin-top:6px}
+:where(html:not(.d2)) .ap-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+:where(html:not(.d2)) .ap-row:last-child{border-bottom:0}
+:where(html:not(.d2)) .ap-row .row-main .rc-chip{margin-top:6px}
 .ap-end{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 .ap-end .amt{font-size:16px}
 .ap-acts{display:flex;gap:4px}
@@ -1358,6 +1358,22 @@ html.d2,.d2 body,.d2 #root{height:100%}
 .d2 .d2-login .item-title{white-space:normal}
 .d2 .d2-hero b+b{margin-top:4px}
 .d2 input.money::placeholder{font-size:16px;font-weight:400}
+.d2 li.field{margin-bottom:0}
+.d2 .navbar .navbar-inner{padding-inline:4px}
+.d2.md .navbar .title{padding-inline:12px;text-align:start}
+.d2 .navbar .title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d2.ios .navbar .navbar-inner{justify-content:flex-start;gap:8px}
+.d2.ios .navbar .navbar-inner>.title{flex:1 1 auto;text-align:center;margin:0;padding:0 6px}
+.d2.ios .navbar .navbar-inner>.left,.d2.ios .navbar .navbar-inner>.right{flex:none;margin:0}
+.d2.ios .navbar .back span{display:none}
+.d2.ios .navbar,.d2.ios .tabbar{--f7-glass-bg-color:rgba(255,255,255,.94)}
+.d2.ios.dark .navbar,.d2.ios.dark .tabbar{--f7-glass-bg-color:rgba(36,36,38,.94)}
+.d2.ios .navbar .navbar-bg{background:rgba(var(--d2-page-rgb,239,239,244),.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.d2.ios.dark .navbar .navbar-bg{--d2-page-rgb:0,0,0}
+.d2.ios .navbar .navbar-bg::before,.d2.ios .navbar .navbar-bg::after{display:none}
+.d2.ios .tabbar{background:rgba(249,249,250,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 -.5px 0 rgba(0,0,0,.18)}
+.d2.ios.dark .tabbar{background:rgba(22,22,24,.96);box-shadow:0 -.5px 0 rgba(255,255,255,.14)}
+.d2.ios .tabbar::before,.d2.ios .tabbar::after{display:none}
 </style>
 <script>if (window.DESIGN === 2) { document.getElementById('f7css').media = 'all'; document.getElementById('d2css').media = 'all'; }</script>
 </head>
@@ -7214,7 +7230,7 @@ function d2Shell(loading){
     <div class="page" id="d2page"><div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner"><div class="title"></div></div></div>
       ${d2Tabs()}
       <div class="page-content" id="view"></div>
-      <div class="fab fab-left-bottom d2-fab"><a data-act="new-op" aria-label="عملية جديدة">${icD2('plus')}</a></div>
+
     </div></div></div>`);
   $('#view').innerHTML = `${S.demo ? '<div class="d2-demo" data-d2>وضع التجربة: البيانات وهمية ولا تُحفظ</div>' : ''}${offlineBar()}${loading ? d2Skeleton() : renderView()}`;
   if (!loading) afterRender(); else d2Hoist();
