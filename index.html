@@ -1374,6 +1374,21 @@ html.d2,.d2 body,.d2 #root{height:100%}
 .d2.ios .tabbar{background:rgba(249,249,250,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 -.5px 0 rgba(0,0,0,.18)}
 .d2.ios.dark .tabbar{background:rgba(22,22,24,.96);box-shadow:0 -.5px 0 rgba(255,255,255,.14)}
 .d2.ios .tabbar::before,.d2.ios .tabbar::after{display:none}
+/* نقاط الياء والحروف النازلة: لا تُقصّ */
+.d2 .tabbar-label{line-height:1.5!important;overflow:visible!important}
+.d2 .navbar .title{line-height:1.6}
+.d2 .item-title,.d2 .item-subtitle,.d2 .item-footer,.d2 .item-after,.d2 .chip-label,.d2 .block-title{line-height:1.5}
+/* اللون فوق لون التطبيق: من رموز Material نفسها */
+.d2{--d2-on-theme:#fff}
+.d2.md{--d2-on-theme:var(--f7-md-on-primary)}
+.d2 .chip[aria-pressed="true"],.d2 .chip.chip-outline[aria-pressed="true"],.d2 .cat[aria-pressed="true"],.d2 .avatar,.d2 .d2-stepn{color:var(--d2-on-theme)}
+.d2 .pick[aria-pressed="true"] .radio::after,.d2 .pick[aria-pressed="true"] .radio.sq::after,.d2 .d2-pick[aria-pressed="true"] .d2-check::after{background:var(--d2-on-theme)}
+/* بطاقة الرصيد في الوضع الليلي: حاوية اللون الأساسي كما في Material */
+.d2.dark .d2-bal{background:var(--f7-md-primary-container);color:var(--f7-md-on-primary-container)}
+.d2.dark .d2-bal.neg .d2-balnum b{color:#ffb4ab}
+/* iOS ليلاً: نفس لون التطبيق بدرجته الليلية المولّدة من Material (#a2cde2) بدل الأزرق الغامق غير المقروء */
+.d2.ios.dark,.d2.ios.dark .dark{--f7-theme-color:var(--f7-md-primary);--f7-theme-color-rgb:var(--f7-md-primary-rgb);--f7-theme-color-shade:var(--f7-md-primary-shade);--f7-theme-color-tint:var(--f7-md-primary-tint);
+  --f7-button-fill-text-color:var(--f7-md-on-primary);--d2-on-theme:var(--f7-md-on-primary)}
 </style>
 <script>if (window.DESIGN === 2) { document.getElementById('f7css').media = 'all'; document.getElementById('d2css').media = 'all'; }</script>
 </head>
