@@ -964,7 +964,7 @@ html.d2,.d2 body,.d2 #root{height:100%}
 
 /* الأزرار المجزأة والشرائح */
 .d2 .segmented{display:flex}
-.d2 .segmented .button{flex:1;height:auto;min-height:var(--f7-segmented-strong-button-height,30px);position:relative}
+.d2 .segmented .button{flex:1 1 auto;width:auto;min-width:0;padding-left:10px;padding-right:10px;height:auto;min-height:var(--f7-segmented-strong-button-height,30px);position:relative}
 .d2 .segmented-strong .button[aria-pressed="true"]{background:var(--f7-segmented-strong-button-active-bg-color);color:var(--f7-segmented-strong-button-active-text-color);
   box-shadow:var(--f7-segmented-strong-button-active-box-shadow);font-weight:var(--f7-segmented-strong-button-active-font-weight,600)}
 .d2 .seg{padding:2px;border-radius:9px}
@@ -1411,6 +1411,8 @@ html.d2.ios.dark{--in:#4cd964;--in-tint:rgba(76,217,100,.2);--out:#ff3b30;--out-
 .d2.md .pw-wrap .link.icon-only{left:6px}
 /* الواجهة الإنجليزية (من اليسار لليمين): الزر الأساسي يبقى يمين، وأسهم الرجوع تتجه لليسار */
 html[dir="ltr"].d2 .d2-foot2>:first-child{order:2}
+html[dir="ltr"].d2 .d2-route svg{transform:scaleX(-1)}
+.d2 .segmented .button .badge{flex-shrink:0;margin-inline-start:4px}
 html[dir="ltr"].d2 .card-footer{flex-direction:row-reverse}
 html[dir="ltr"].d2 .sheet-close svg,html[dir="ltr"].d2 .navbar .back svg,html[dir="ltr"].d2 [data-act="d2-back"] svg{transform:scaleX(-1)}
 html[dir="ltr"].d2 .pw-wrap input{padding-left:16px!important;padding-right:44px!important}
